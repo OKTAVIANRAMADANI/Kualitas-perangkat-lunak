@@ -274,6 +274,7 @@ async function seed() {
         total_harga INT NOT NULL,
         metode_pembayaran VARCHAR(50) NOT NULL DEFAULT 'COD',
         metode_pengiriman VARCHAR(50) NOT NULL DEFAULT 'Ambil Sendiri',
+        bukti_pembayaran LONGTEXT DEFAULT NULL,
         status VARCHAR(50) DEFAULT 'Pending',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )

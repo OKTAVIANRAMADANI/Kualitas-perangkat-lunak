@@ -1,5 +1,8 @@
 const db = require('../config/db');
 
+// Pastikan kolom bukti_pembayaran tersedia pada tabel orders
+db.query('ALTER TABLE orders ADD COLUMN bukti_pembayaran LONGTEXT DEFAULT NULL AFTER metode_pengiriman').catch(() => {});
+
 // GET semua pesanan pelanggan (Admin Only)
 exports.getOrders = async (req, res) => {
   try {
@@ -47,11 +50,20 @@ exports.createOrder = async (req, res) => {
         pesananArray = [];
     }
     
-    // 1. Masukkan pesanan ke database
-    const [result] = await db.query(
-      'INSERT INTO orders (nama_pelanggan, no_wa, alamat, pesanan, total_harga, metode_pembayaran, metode_pengiriman, bukti_pembayaran) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [nama_pelanggan, no_wa, alamat, pesananStr, total_harga, metode_pembayaran || 'COD', metode_pengiriman || 'Ambil Sendiri', bukti_pembayaran || null]
-    );
+    // 1. Masukkan pesanan ke database (otomatis tambah kolom bukti_pembayaran jika belum ada)
+    const insertSql = 'INSERT INTO orders (nama_pelanggan, no_wa, alamat, pesanan, total_harga, metode_pembayaran, metode_pengiriman, bukti_pembayaran) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+    const insertParams = [nama_pelanggan, no_wa, alamat, pesananStr, total_harga, metode_pembayaran || 'COD', metode_pengiriman || 'Ambil Sendiri', bukti_pembayaran || null];
+    let result;
+    try {
+      [result] = await db.query(insertSql, insertParams);
+    } catch (insertErr) {
+      if (insertErr.code === 'ER_BAD_FIELD_ERROR' || insertErr.errno === 1054) {
+        await db.query('ALTER TABLE orders ADD COLUMN bukti_pembayaran LONGTEXT DEFAULT NULL');
+        [result] = await db.query(insertSql, insertParams);
+      } else {
+        throw insertErr;
+      }
+    }
 
     // 2. Pengurangan stok otomatis pada inventory tahu
     if (pesananArray && pesananArray.length > 0) {

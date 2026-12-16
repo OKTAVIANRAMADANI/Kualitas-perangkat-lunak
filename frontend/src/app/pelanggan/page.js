@@ -5,6 +5,7 @@ import axios from 'axios';
 import { ShoppingBag, User, Phone, MapPin, MessageCircle, Mail, Settings, Clock, LogOut, Menu, X, Navigation, Bell } from 'lucide-react';
 import ChatWidget from '../../components/ChatWidget';
 import Swal from 'sweetalert2';
+import MobileBrewSpaceView from '../../components/MobileBrewSpaceView';
 
 const API_PRODUCTS_URL = 'http://localhost:5000/api/products';
 
@@ -53,6 +54,21 @@ const FadeIn = ({ children, delay = 0, direction = 'up' }) => {
 };
 
 export default function LandingPagePelanggan() {
+   const [isMobileViewport, setIsMobileViewport] = useState(false);
+   const [forceDesktopView, setForceDesktopView] = useState(false);
+
+   useEffect(() => {
+      const mq = window.matchMedia('(max-width: 767px)');
+      const syncViewport = () => setIsMobileViewport(mq.matches);
+      Promise.resolve().then(syncViewport);
+      mq.addEventListener('change', syncViewport);
+      window.addEventListener('resize', syncViewport);
+      return () => {
+         mq.removeEventListener('change', syncViewport);
+         window.removeEventListener('resize', syncViewport);
+      };
+   }, []);
+
    const [products, setProducts] = useState([]);
    const [isChatOpen, setIsChatOpen] = useState(false);
    const [isScrolled, setIsScrolled] = useState(false);
@@ -145,9 +161,16 @@ export default function LandingPagePelanggan() {
    }, []);
 
    useEffect(() => {
-      fetchProducts();
-      const loggedInUser = localStorage.getItem('kopiGombeng_chatName');
-      if (loggedInUser) setCustomerName(loggedInUser);
+      let active = true;
+      const init = async () => {
+         await Promise.resolve();
+         if (!active) return;
+         await fetchProducts();
+         const loggedInUser = localStorage.getItem('kopiGombeng_chatName');
+         if (active && loggedInUser) setCustomerName(loggedInUser);
+      };
+      init();
+      return () => { active = false; };
    }, []);
 
    const handleLogout = () => {
@@ -175,6 +198,10 @@ export default function LandingPagePelanggan() {
 
 
    const totalStockAmount = products.reduce((acc, curr) => acc + curr.jumlah_stok, 0);
+
+   if (isMobileViewport && !forceDesktopView) {
+      return <MobileBrewSpaceView onSwitchToDesktop={() => setForceDesktopView(true)} />;
+   }
 
    return (
       <div className="min-h-screen bg-[#F4F0EA] font-sans text-[#1C120C] overflow-x-hidden selection:bg-[#FF5C00] selection:text-white pb-10">
@@ -240,6 +267,7 @@ export default function LandingPagePelanggan() {
                   <a href="#shop" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Menu</a>
                   <a href="#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
                   <a href="#contact" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Holla</a>
+                  <a href="/mobile" className="text-[#FF5C00] hover:text-[#1C120C] hover:-translate-y-1 transition-all flex items-center gap-1">📱 Mobile App</a>
                </nav>
 
                <div className="flex items-center gap-3 md:gap-5">
@@ -337,6 +365,10 @@ export default function LandingPagePelanggan() {
                   <a href="#shop" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Menu</a>
                   <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Story</a>
                   <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Holla</a>
+                  <a href="/mobile" onClick={() => setIsMobileMenuOpen(false)} className="bg-[#24140E] text-white hover:bg-[#FF5C00] transition-colors p-4 rounded-xl border-2 border-[#1C120C] flex items-center justify-between">
+                     <span>📱 Buka Versi Mobile</span>
+                     <span>➔</span>
+                  </a>
                </nav>
             </div>
          )}
@@ -496,7 +528,7 @@ export default function LandingPagePelanggan() {
                <FadeIn direction="up">
                   <div className="mb-16">
                      <h3 className="text-[40px] md:text-[60px] font-black tracking-tighter uppercase text-[#1C120C] inline-block border-b-8 border-[#C9E265] pb-2">Holla at Us.</h3>
-                     <p className="text-[#1C120C]/60 text-sm font-black tracking-[0.2em] uppercase mt-4">Drop a message, don't be shy!</p>
+                     <p className="text-[#1C120C]/60 text-sm font-black tracking-[0.2em] uppercase mt-4">Drop a message, don&apos;t be shy!</p>
                   </div>
                </FadeIn>
 

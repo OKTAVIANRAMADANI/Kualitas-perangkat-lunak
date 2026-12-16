@@ -11,7 +11,11 @@ const MapComponent = dynamic(() => import('./MapComponent'), {
   loading: () => <div className="w-full h-full bg-gray-100 animate-pulse flex items-center justify-center text-gray-400 text-xs font-bold">Memuat Peta...</div>
 });
 
-const API_URL = 'http://localhost:5000/api/addresses';
+const getAddressesApiUrl = () => {
+  if (process.env.NEXT_PUBLIC_API_URL) return `${process.env.NEXT_PUBLIC_API_URL}/api/addresses`;
+  if (typeof window !== 'undefined') return `http://${window.location.hostname}:5000/api/addresses`;
+  return 'http://localhost:5000/api/addresses';
+};
 
 export default function AddressModal({ address, username, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
@@ -145,10 +149,11 @@ export default function AddressModal({ address, username, onClose, onSuccess }) 
     e.preventDefault();
     setIsSaving(true);
     try {
+      const apiUrl = getAddressesApiUrl();
       if (address && address.id) {
-        await axios.put(`${API_URL}/${address.id}`, formData);
+        await axios.put(`${apiUrl}/${address.id}`, formData);
       } else {
-        await axios.post(API_URL, formData);
+        await axios.post(apiUrl, formData);
       }
       onSuccess();
     } catch (error) {
@@ -159,18 +164,18 @@ export default function AddressModal({ address, username, onClose, onSuccess }) 
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-[100] p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-end sm:items-center z-[100] p-0 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-t-[28px] sm:rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100 max-h-[92vh] flex flex-col">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
-          <h2 className="text-[18px] font-bold text-gray-900">{address ? 'Ubah Alamat' : 'Alamat Baru'}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
-            <X size={20} />
+        <div className="px-5 sm:px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
+          <h2 className="text-[17px] sm:text-[18px] font-bold text-gray-900">{address ? 'Ubah Alamat' : 'Alamat Baru'}</h2>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors">
+            <X size={18} />
           </button>
         </div>
         
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[85vh] custom-scrollbar">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
