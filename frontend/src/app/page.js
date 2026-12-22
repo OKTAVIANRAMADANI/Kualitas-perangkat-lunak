@@ -13,8 +13,8 @@ import {
 import Swal from 'sweetalert2';
 import MobileBrewSpaceView from '../components/MobileBrewSpaceView';
 
-const API_PRODUCTS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app';
-const API_ORDERS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app';
+const API_PRODUCTS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/products';
+const API_ORDERS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/orders';
 
 // High quality coffee fallback pictures
 const DEFAULT_COFFEE_IMAGES = [
@@ -126,8 +126,8 @@ export default function GenZLandingPage() {
   const fetchProducts = async () => {
     try {
       const res = await axios.get(API_PRODUCTS_URL);
-      if (res.data && res.data.length > 0) {
-        setProducts(Array.isArray(res.data) ? res.data : []);
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        setProducts(res.data);
       } else {
         setProducts(getFallbackProducts());
       }
@@ -416,16 +416,16 @@ export default function GenZLandingPage() {
   };
 
   // Categories & Filtering
-  const dynamicCategories = ['Semua Produk', ...new Set(products.map(p => p.kategori).filter(Boolean))];
-  const filteredProducts = products.filter(p => {
-    const matchesSearch = p.nama.toLowerCase().includes(searchQuery.toLowerCase());
+  // Categories & Filtering
+  const safeProducts = Array.isArray(products) ? products : [];
+  const safeCart = Array.isArray(cart) ? cart : [];
+
+  const dynamicCategories = ['Semua Produk', ...new Set(safeProducts.map(p => p.kategori).filter(Boolean))];
+  const filteredProducts = safeProducts.filter(p => {
+    const matchesSearch = (p.nama || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = activeCategory === 'Semua Produk' || p.kategori === activeCategory;
     return matchesSearch && matchesCategory;
   });
-
-  if (isMobileViewport && !forceDesktopView) {
-    return <MobileBrewSpaceView onSwitchToDesktop={() => setForceDesktopView(true)} />;
-  }
 
   return (
     <GoogleOAuthProvider clientId="GANTI_DENGAN_CLIENT_ID_GOOGLE_ANDA">
