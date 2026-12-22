@@ -2,15 +2,15 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
-import { 
-   ShoppingBag, User, MapPin, Navigation, Bell, LogOut, Settings, Clock, 
+import {
+   ShoppingBag, User, MapPin, Navigation, Bell, LogOut, Settings, Clock,
    Menu, X, MessageCircle, Phone, CheckCircle2, Truck, ChevronRight,
    ArrowLeft
 } from 'lucide-react';
 import ChatWidget from '../../../components/ChatWidget';
 import Swal from 'sweetalert2';
 
-const API_ORDERS_URL = 'http://localhost:5000/api/orders';
+const API_ORDERS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/orders';
 
 // Koordinat Kedai Kopi Gombengsari
 const GUDANG_COORDS = [-8.1540175, 114.3385565];
@@ -18,14 +18,14 @@ const GUDANG_COORDS = [-8.1540175, 114.3385565];
 // Koordinat real tiap wilayah pengiriman di sekitar Kalipuro, Banyuwangi
 // (Sesuai dengan pilihan dropdown kecamatan di halaman Shop)
 const AREA_DESTINATIONS = {
-   'gombengsari':    [-8.2050, 114.3730],   // Desa Gombengsari - sangat dekat kedai
-   'kelir':          [-8.2100, 114.3580],   // Desa Kelir - dekat kedai
-   'kalipuro':       [-8.1930, 114.3780],   // Kecamatan Kalipuro (pusat)
-   'pesucen':        [-8.1850, 114.3650],   // Desa Pesucen - dekat kedai
-   'klatak':         [-8.2200, 114.3900],   // Desa Klatak - agak jauh
-   'bulusan':        [-8.2050, 114.4100],   // Desa Bulusan - agak jauh
-   'ketapang':       [-8.2320, 114.3550],   // Ketapang - agak jauh
-   'luar kalipuro':  [-8.2150, 114.4200],   // Luar wilayah Kalipuro
+   'gombengsari': [-8.2050, 114.3730],   // Desa Gombengsari - sangat dekat kedai
+   'kelir': [-8.2100, 114.3580],   // Desa Kelir - dekat kedai
+   'kalipuro': [-8.1930, 114.3780],   // Kecamatan Kalipuro (pusat)
+   'pesucen': [-8.1850, 114.3650],   // Desa Pesucen - dekat kedai
+   'klatak': [-8.2200, 114.3900],   // Desa Klatak - agak jauh
+   'bulusan': [-8.2050, 114.4100],   // Desa Bulusan - agak jauh
+   'ketapang': [-8.2320, 114.3550],   // Ketapang - agak jauh
+   'luar kalipuro': [-8.2150, 114.4200],   // Luar wilayah Kalipuro
 };
 
 // Data kurir dummy
@@ -58,10 +58,10 @@ function haversineDistance(lat1, lon1, lat2, lon2) {
    const R = 6371;
    const dLat = (lat2 - lat1) * Math.PI / 180;
    const dLon = (lon2 - lon1) * Math.PI / 180;
-   const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-             Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-             Math.sin(dLon/2) * Math.sin(dLon/2);
-   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+   const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
    return R * c;
 }
 
@@ -77,10 +77,10 @@ function generateTimeline(waypoints, startTime) {
       'Hampir sampai',
       'Tiba di tujuan'
    ];
-   
+
    const timeline = [];
    const totalDuration = 25; // minutes total journey
-   
+
    for (let i = 0; i < Math.min(waypoints.length, checkpointNames.length); i++) {
       const minuteOffset = Math.round((i / (waypoints.length - 1)) * totalDuration);
       const time = new Date(startTime.getTime() + minuteOffset * 60000);
@@ -96,75 +96,75 @@ function generateTimeline(waypoints, startTime) {
 
 
 export default function TrackingPage() {
-    const [customerName, setCustomerName] = useState('');
-    const [myOrders, setMyOrders] = useState([]);
-    const [activeOrder, setActiveOrder] = useState(null);
-    const [showRouteDetail, setShowRouteDetail] = useState(false);
-    const [isChatOpen, setIsChatOpen] = useState(false);
-    const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [hasUnreadChat, setHasUnreadChat] = useState(false);
-    const [isScrolled, setIsScrolled] = useState(false);
+   const [customerName, setCustomerName] = useState('');
+   const [myOrders, setMyOrders] = useState([]);
+   const [activeOrder, setActiveOrder] = useState(null);
+   const [showRouteDetail, setShowRouteDetail] = useState(false);
+   const [isChatOpen, setIsChatOpen] = useState(false);
+   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+   const [hasUnreadChat, setHasUnreadChat] = useState(false);
+   const [isScrolled, setIsScrolled] = useState(false);
 
-    // Notification states and polling
-    const [allOrders, setAllOrders] = useState([]);
-    const [isNotifOpen, setIsNotifOpen] = useState(false);
-    const [hasUnreadNotif, setHasUnreadNotif] = useState(false);
-    const previousOrdersRef = useRef([]);
+   // Notification states and polling
+   const [allOrders, setAllOrders] = useState([]);
+   const [isNotifOpen, setIsNotifOpen] = useState(false);
+   const [hasUnreadNotif, setHasUnreadNotif] = useState(false);
+   const previousOrdersRef = useRef([]);
 
-    useEffect(() => {
-       let intervalId;
-       if (customerName) {
-          const fetchAllOrders = async () => {
-             try {
-                const res = await axios.get(`http://localhost:5000/api/orders/track/${customerName}`);
-                const newOrders = res.data;
-                
-                if (previousOrdersRef.current.length > 0) {
-                   let statusChanged = false;
-                   newOrders.forEach(no => {
-                      const oldOrder = previousOrdersRef.current.find(o => o.id === no.id);
-                      if (oldOrder && oldOrder.status !== no.status) {
-                         statusChanged = true;
-                         
-                         let title, text, icon;
-                         if (no.status === 'Diproses' || no.status === 'Dikirim') {
-                            title = 'Pesanan Diproses! 📦';
-                            text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} sedang ${no.status === 'Dikirim' ? 'diantar kurir' : 'disiapkan oleh kedai'}.`;
-                            icon = 'info';
-                         } else if (no.status === 'Selesai') {
-                            title = 'Pesanan Lunas & Selesai! ✔️';
-                            text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} telah berhasil diselesaikan. Terima kasih!`;
-                            icon = 'success';
-                         } else {
-                            title = 'Menunggu Konfirmasi ⏳';
-                            text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} sedang menunggu antrean.`;
-                            icon = 'warning';
-                         }
+   useEffect(() => {
+      let intervalId;
+      if (customerName) {
+         const fetchAllOrders = async () => {
+            try {
+               const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/orders/track/${customerName}`);
+               const newOrders = res.data;
 
-                         Swal.fire({
-                            title: title,
-                            text: text,
-                            icon: icon,
-                            confirmButtonColor: '#2A4A8E',
-                            confirmButtonText: 'Tutup'
-                         });
-                      }
-                   });
-                   if (statusChanged) {
-                      setHasUnreadNotif(true);
-                   }
-                }
-                
-                previousOrdersRef.current = newOrders;
-                setAllOrders(newOrders);
-             } catch (e) {}
-          };
-          fetchAllOrders();
-          intervalId = setInterval(fetchAllOrders, 5000);
-       }
-       return () => clearInterval(intervalId);
-    }, [customerName]);
+               if (previousOrdersRef.current.length > 0) {
+                  let statusChanged = false;
+                  newOrders.forEach(no => {
+                     const oldOrder = previousOrdersRef.current.find(o => o.id === no.id);
+                     if (oldOrder && oldOrder.status !== no.status) {
+                        statusChanged = true;
+
+                        let title, text, icon;
+                        if (no.status === 'Diproses' || no.status === 'Dikirim') {
+                           title = 'Pesanan Diproses! 📦';
+                           text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} sedang ${no.status === 'Dikirim' ? 'diantar kurir' : 'disiapkan oleh kedai'}.`;
+                           icon = 'info';
+                        } else if (no.status === 'Selesai') {
+                           title = 'Pesanan Lunas & Selesai! ✔️';
+                           text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} telah berhasil diselesaikan. Terima kasih!`;
+                           icon = 'success';
+                        } else {
+                           title = 'Menunggu Konfirmasi ⏳';
+                           text = `Pesanan TRX-2026-${String(no.id).padStart(3, '0')} sedang menunggu antrean.`;
+                           icon = 'warning';
+                        }
+
+                        Swal.fire({
+                           title: title,
+                           text: text,
+                           icon: icon,
+                           confirmButtonColor: '#2A4A8E',
+                           confirmButtonText: 'Tutup'
+                        });
+                     }
+                  });
+                  if (statusChanged) {
+                     setHasUnreadNotif(true);
+                  }
+               }
+
+               previousOrdersRef.current = newOrders;
+               setAllOrders(newOrders);
+            } catch (e) { }
+         };
+         fetchAllOrders();
+         intervalId = setInterval(fetchAllOrders, 5000);
+      }
+      return () => clearInterval(intervalId);
+   }, [customerName]);
 
    // Courier simulation state
    const [courierPosition, setCourierPosition] = useState(null);
@@ -235,21 +235,21 @@ export default function TrackingPage() {
    const destination = useMemo(() => {
       if (!activeOrder) return AREA_DESTINATIONS['kalipuro']; // default fallback
       const addr = (activeOrder.alamat || '').toLowerCase();
-      
+
       // Format 1: "... (Dekat Kedai - Desa/Kel. Kalipuro, Kec. Kalipuro)"
       // Format 2: "... (Luar Area Kedai - Luar Kalipuro)"
       // Format 3: "... (Luar Area Kedai - Klatak)"
-      
+
       // Try matching each known area name in the address string
       // Check longer names first to avoid partial matches (e.g. "Luar Kalipuro" before "Kalipuro")
       const areaKeys = Object.keys(AREA_DESTINATIONS).sort((a, b) => b.length - a.length);
-      
+
       for (const areaName of areaKeys) {
          if (addr.includes(areaName)) {
             return AREA_DESTINATIONS[areaName];
          }
       }
-      
+
       // Fallback: Kalipuro center
       return AREA_DESTINATIONS['kalipuro'];
    }, [activeOrder]);
@@ -267,9 +267,9 @@ export default function TrackingPage() {
    // Simulate courier movement
    useEffect(() => {
       if (waypoints.length === 0) return;
-      
+
       if (intervalRef.current) clearInterval(intervalRef.current);
-      
+
       intervalRef.current = setInterval(() => {
          setCourierStep(prev => {
             const next = prev + 1;
@@ -278,17 +278,17 @@ export default function TrackingPage() {
                return prev;
             }
             setCourierPosition(waypoints[next]);
-            
+
             // Update timeline passed status
             setTimeline(tl => tl.map((item, idx) => ({
                ...item,
                passed: idx <= next
             })));
-            
+
             return next;
          });
       }, 4000); // Move every 4 seconds
-      
+
       return () => {
          if (intervalRef.current) clearInterval(intervalRef.current);
       };
@@ -489,9 +489,9 @@ export default function TrackingPage() {
    const handleLogout = async () => {
       try {
          if (customerName) {
-            await axios.post('http://localhost:5000/api/users/logout', { username: customerName });
+            await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/users/logout', { username: customerName });
          }
-      } catch (err) {}
+      } catch (err) { }
       localStorage.removeItem('kopiGombeng_chatName');
       localStorage.removeItem('kopiGombeng_userPhone');
       window.location.href = '/';
@@ -501,127 +501,127 @@ export default function TrackingPage() {
    const renderHeader = () => {
       return (
          <>
-         {/* --- FLOATING NAVBAR (Gen-Z Style) --- */}
-         <div className="fixed top-4 md:top-6 left-0 right-0 z-[100] flex justify-center px-4 transition-transform duration-500">
-            <header className={`w-full max-w-[1100px] rounded-full border-[3px] border-[#1C120C] transition-all duration-500 ${isScrolled ? 'bg-[#F4F0EA]/90 backdrop-blur-xl neo-shadow py-2 md:py-3' : 'bg-[#F4F0EA] neo-shadow py-3 md:py-4'} flex items-center justify-between px-5 md:px-8`}>
-               <div className="flex items-center gap-3">
-                  <button
-                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                     className="md:hidden text-[#1C120C] hover:text-[#FF5C00] transition-colors bg-white rounded-full p-1 border-2 border-[#1C120C]"
-                  >
-                     {isMobileMenuOpen ? <X size={24} strokeWidth={3} /> : <Menu size={24} strokeWidth={3} />}
-                  </button>
-                  <h1 onClick={() => window.location.href = '/pelanggan'} className="text-xl md:text-2xl font-black tracking-tighter hover:scale-105 transition-transform cursor-pointer flex items-center gap-2 uppercase">
-                     <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span> 
-                     <span className="hidden sm:inline">COFFEE</span>
-                  </h1>
-               </div>
-
-               <nav className="hidden md:flex items-center gap-8 text-[14px] font-black uppercase tracking-widest text-[#1C120C]">
-                  <a href="/pelanggan#home" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Vibes</a>
-                  <a href="/pelanggan/shop" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Menu</a>
-                  <a href="/pelanggan#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
-                  <a href="/pelanggan#contact" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Holla</a>
-               </nav>
-
-               <div className="flex items-center gap-3 md:gap-5">
-
-                  {/* Notification Bell */}
-                  {customerName && (
-                     <div className="relative text-[#1C120C] cursor-pointer group" onClick={() => { setIsNotifOpen(!isNotifOpen); setHasUnreadNotif(false); }}>
-                        <div className="w-10 h-10 rounded-full border-2 border-[#1C120C] flex items-center justify-center bg-white hover:bg-[#FF5C00] hover:text-white transition-colors relative shadow-[2px_2px_0_#1C120C]">
-                           <Bell size={20} strokeWidth={2.5} />
-                           {hasUnreadNotif && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full animate-bounce border-2 border-white" />}
-                        </div>
-
-                        {isNotifOpen && (
-                           <div className="absolute right-0 top-14 w-[300px] bg-[#F4F0EA] rounded-[24px] border-4 border-[#1C120C] p-5 shadow-[8px_8px_0_#1C120C] transform origin-top-right transition-all text-[#1C120C] z-[120]">
-                              <h4 className="font-black text-[15px] uppercase border-b-2 border-[#1C120C] pb-3 mb-3">Pemberitahuan</h4>
-                              {allOrders.length === 0 ? (
-                                 <p className="text-[12px] font-bold text-gray-500 text-center py-6">Belum ada orderan ngab.</p>
-                              ) : (
-                                 <div className="space-y-3 max-h-[250px] overflow-y-auto custom-scrollbar pr-2">
-                                    {allOrders.slice(0, 10).map(o => (
-                                       <div key={o.id} className="bg-white p-3 rounded-xl border-2 border-[#1C120C] shadow-[3px_3px_0_#1C120C] relative">
-                                          <p className="text-[10px] font-black uppercase text-gray-500 mb-2 flex justify-between">
-                                             TRX-2026-{String(o.id).padStart(3, '0')} 
-                                             <span className="text-[#1C120C] bg-[#C9E265] px-2 py-0.5 rounded-full border border-[#1C120C]">Rp {(o.total_harga || 0).toLocaleString('id-ID')}</span>
-                                          </p>
-                                          <p className="text-[13px] font-black leading-tight mb-1">
-                                             <span className={o.status === 'Selesai' ? 'text-green-600' : o.status === 'Proses' ? 'text-blue-600' : 'text-[#FF5C00]'}>
-                                                {o.status === 'Proses' ? 'ON PROCESS ☕' : o.status === 'Selesai' ? 'DONE & ENJOY ✔️' : 'WAITING ⏳'}
-                                             </span>
-                                          </p>
-                                          <p className="text-[11px] font-bold text-gray-600 truncate">Via: {o.metode_pengiriman}</p>
-                                       </div>
-                                    ))}
-                                 </div>
-                              )}
-                           </div>
-                        )}
-                     </div>
-                  )}
-
-                  {/* GPS Tracking Icon (Active State) */}
-                  {customerName && (
-                     <button onClick={() => window.location.href = '/pelanggan/tracking'} className="w-10 h-10 rounded-full border-2 border-[#1C120C] flex items-center justify-center bg-[#FF5C00] text-white hover:bg-[#1C120C] hover:text-[#C9E265] transition-all relative shadow-[2px_2px_0_#1C120C]" title="Lacak Pengiriman">
-                        <Navigation size={18} strokeWidth={2.5} className="text-current" />
-                        {myOrders.some(o => o.status === 'Proses' && o.metode_pengiriman === 'Kirim dari kedai') && (
-                           <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
-                        )}
+            {/* --- FLOATING NAVBAR (Gen-Z Style) --- */}
+            <div className="fixed top-4 md:top-6 left-0 right-0 z-[100] flex justify-center px-4 transition-transform duration-500">
+               <header className={`w-full max-w-[1100px] rounded-full border-[3px] border-[#1C120C] transition-all duration-500 ${isScrolled ? 'bg-[#F4F0EA]/90 backdrop-blur-xl neo-shadow py-2 md:py-3' : 'bg-[#F4F0EA] neo-shadow py-3 md:py-4'} flex items-center justify-between px-5 md:px-8`}>
+                  <div className="flex items-center gap-3">
+                     <button
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        className="md:hidden text-[#1C120C] hover:text-[#FF5C00] transition-colors bg-white rounded-full p-1 border-2 border-[#1C120C]"
+                     >
+                        {isMobileMenuOpen ? <X size={24} strokeWidth={3} /> : <Menu size={24} strokeWidth={3} />}
                      </button>
-                  )}
+                     <h1 onClick={() => window.location.href = '/pelanggan'} className="text-xl md:text-2xl font-black tracking-tighter hover:scale-105 transition-transform cursor-pointer flex items-center gap-2 uppercase">
+                        <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span>
+                        <span className="hidden sm:inline">COFFEE</span>
+                     </h1>
+                  </div>
 
-                  <button onClick={() => window.location.href = '/pelanggan/shop'} className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-[#1C120C] text-white flex items-center justify-center hover:bg-[#FF5C00] hover:border-[#FF5C00] transition-transform shadow-[2px_2px_0_#1C120C] hover:-translate-y-1 active:translate-y-0 active:shadow-none">
-                     <ShoppingBag size={18} strokeWidth={2.5} />
-                  </button>
+                  <nav className="hidden md:flex items-center gap-8 text-[14px] font-black uppercase tracking-widest text-[#1C120C]">
+                     <a href="/pelanggan#home" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Vibes</a>
+                     <a href="/pelanggan/shop" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Menu</a>
+                     <a href="/pelanggan#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
+                     <a href="/pelanggan#contact" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Holla</a>
+                  </nav>
 
-                  {/* User Profile Dropdown */}
-                  <div className="relative">
-                     {customerName ? (
-                        <>
-                           <button onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)} className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-white flex items-center justify-center text-[#1C120C] hover:bg-[#FF5C00] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] hover:-translate-y-1">
-                              <User size={20} strokeWidth={2.5} />
-                           </button>
-                           {isUserDropdownOpen && (
-                              <div className="absolute right-0 top-14 w-[240px] bg-[#F4F0EA] rounded-[20px] border-4 border-[#1C120C] shadow-[8px_8px_0_#1C120C] py-2 text-[#1C120C] z-[120] animate-in fade-in zoom-in-95">
-                                 <div className="px-5 py-4 border-b-2 border-[#1C120C] mb-2 bg-white rounded-t-[14px] flex items-center gap-4 mx-1 mt-1">
-                                    <div className="w-12 h-12 rounded-full border-2 border-[#1C120C] bg-[#C9E265] text-[#1C120C] flex items-center justify-center font-black text-xl shadow-[2px_2px_0_#1C120C]">{customerName.charAt(0).toUpperCase()}</div>
-                                    <div className="flex-1 overflow-hidden">
-                                       <p className="text-[10px] uppercase font-black text-[#FF5C00] leading-none mb-1">Hi, Wassup!</p>
-                                       <p className="text-[14px] font-black truncate leading-tight">{customerName}</p>
+                  <div className="flex items-center gap-3 md:gap-5">
+
+                     {/* Notification Bell */}
+                     {customerName && (
+                        <div className="relative text-[#1C120C] cursor-pointer group" onClick={() => { setIsNotifOpen(!isNotifOpen); setHasUnreadNotif(false); }}>
+                           <div className="w-10 h-10 rounded-full border-2 border-[#1C120C] flex items-center justify-center bg-white hover:bg-[#FF5C00] hover:text-white transition-colors relative shadow-[2px_2px_0_#1C120C]">
+                              <Bell size={20} strokeWidth={2.5} />
+                              {hasUnreadNotif && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full animate-bounce border-2 border-white" />}
+                           </div>
+
+                           {isNotifOpen && (
+                              <div className="absolute right-0 top-14 w-[300px] bg-[#F4F0EA] rounded-[24px] border-4 border-[#1C120C] p-5 shadow-[8px_8px_0_#1C120C] transform origin-top-right transition-all text-[#1C120C] z-[120]">
+                                 <h4 className="font-black text-[15px] uppercase border-b-2 border-[#1C120C] pb-3 mb-3">Pemberitahuan</h4>
+                                 {allOrders.length === 0 ? (
+                                    <p className="text-[12px] font-bold text-gray-500 text-center py-6">Belum ada orderan ngab.</p>
+                                 ) : (
+                                    <div className="space-y-3 max-h-[250px] overflow-y-auto custom-scrollbar pr-2">
+                                       {allOrders.slice(0, 10).map(o => (
+                                          <div key={o.id} className="bg-white p-3 rounded-xl border-2 border-[#1C120C] shadow-[3px_3px_0_#1C120C] relative">
+                                             <p className="text-[10px] font-black uppercase text-gray-500 mb-2 flex justify-between">
+                                                TRX-2026-{String(o.id).padStart(3, '0')}
+                                                <span className="text-[#1C120C] bg-[#C9E265] px-2 py-0.5 rounded-full border border-[#1C120C]">Rp {(o.total_harga || 0).toLocaleString('id-ID')}</span>
+                                             </p>
+                                             <p className="text-[13px] font-black leading-tight mb-1">
+                                                <span className={o.status === 'Selesai' ? 'text-green-600' : o.status === 'Proses' ? 'text-blue-600' : 'text-[#FF5C00]'}>
+                                                   {o.status === 'Proses' ? 'ON PROCESS ☕' : o.status === 'Selesai' ? 'DONE & ENJOY ✔️' : 'WAITING ⏳'}
+                                                </span>
+                                             </p>
+                                             <p className="text-[11px] font-bold text-gray-600 truncate">Via: {o.metode_pengiriman}</p>
+                                          </div>
+                                       ))}
                                     </div>
-                                 </div>
-                                 <button onClick={() => window.location.href = '/pelanggan/akun'} className="w-full text-left px-6 py-3 text-[13px] font-black uppercase hover:bg-white flex items-center gap-3 transition-colors border-b border-gray-200">
-                                    <Settings size={18} strokeWidth={2.5} /> Akun Setup
-                                 </button>
-                                 <button onClick={handleLogout} className="w-full text-left px-6 py-3 text-[13px] font-black uppercase text-red-600 hover:bg-white flex items-center gap-3 transition-colors rounded-b-[16px]">
-                                    <LogOut size={18} strokeWidth={2.5} /> Log Out
-                                 </button>
+                                 )}
                               </div>
                            )}
-                        </>
-                     ) : (
-                        <a href="/pelanggan/login" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] bg-white">
-                           Login
-                        </a>
+                        </div>
                      )}
-                  </div>
-               </div>
-            </header>
-         </div>
 
-         {/* Mobile Menu Dropdown */}
-         {isMobileMenuOpen && (
-            <div className="md:hidden fixed top-[80px] left-4 right-4 bg-[#F4F0EA] border-4 border-[#1C120C] rounded-[24px] shadow-[8px_8px_0_#1C120C] z-[90] animate-in slide-in-from-top duration-300">
-               <nav className="flex flex-col p-6 gap-2 text-lg font-black uppercase text-[#1C120C]">
-                  <a href="/pelanggan#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Vibes</a>
-                  <a href="/pelanggan/shop" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Menu</a>
-                  <a href="/pelanggan#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Story</a>
-                  <a href="/pelanggan#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Holla</a>
-               </nav>
+                     {/* GPS Tracking Icon (Active State) */}
+                     {customerName && (
+                        <button onClick={() => window.location.href = '/pelanggan/tracking'} className="w-10 h-10 rounded-full border-2 border-[#1C120C] flex items-center justify-center bg-[#FF5C00] text-white hover:bg-[#1C120C] hover:text-[#C9E265] transition-all relative shadow-[2px_2px_0_#1C120C]" title="Lacak Pengiriman">
+                           <Navigation size={18} strokeWidth={2.5} className="text-current" />
+                           {myOrders.some(o => o.status === 'Proses' && o.metode_pengiriman === 'Kirim dari kedai') && (
+                              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+                           )}
+                        </button>
+                     )}
+
+                     <button onClick={() => window.location.href = '/pelanggan/shop'} className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-[#1C120C] text-white flex items-center justify-center hover:bg-[#FF5C00] hover:border-[#FF5C00] transition-transform shadow-[2px_2px_0_#1C120C] hover:-translate-y-1 active:translate-y-0 active:shadow-none">
+                        <ShoppingBag size={18} strokeWidth={2.5} />
+                     </button>
+
+                     {/* User Profile Dropdown */}
+                     <div className="relative">
+                        {customerName ? (
+                           <>
+                              <button onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)} className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-white flex items-center justify-center text-[#1C120C] hover:bg-[#FF5C00] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] hover:-translate-y-1">
+                                 <User size={20} strokeWidth={2.5} />
+                              </button>
+                              {isUserDropdownOpen && (
+                                 <div className="absolute right-0 top-14 w-[240px] bg-[#F4F0EA] rounded-[20px] border-4 border-[#1C120C] shadow-[8px_8px_0_#1C120C] py-2 text-[#1C120C] z-[120] animate-in fade-in zoom-in-95">
+                                    <div className="px-5 py-4 border-b-2 border-[#1C120C] mb-2 bg-white rounded-t-[14px] flex items-center gap-4 mx-1 mt-1">
+                                       <div className="w-12 h-12 rounded-full border-2 border-[#1C120C] bg-[#C9E265] text-[#1C120C] flex items-center justify-center font-black text-xl shadow-[2px_2px_0_#1C120C]">{customerName.charAt(0).toUpperCase()}</div>
+                                       <div className="flex-1 overflow-hidden">
+                                          <p className="text-[10px] uppercase font-black text-[#FF5C00] leading-none mb-1">Hi, Wassup!</p>
+                                          <p className="text-[14px] font-black truncate leading-tight">{customerName}</p>
+                                       </div>
+                                    </div>
+                                    <button onClick={() => window.location.href = '/pelanggan/akun'} className="w-full text-left px-6 py-3 text-[13px] font-black uppercase hover:bg-white flex items-center gap-3 transition-colors border-b border-gray-200">
+                                       <Settings size={18} strokeWidth={2.5} /> Akun Setup
+                                    </button>
+                                    <button onClick={handleLogout} className="w-full text-left px-6 py-3 text-[13px] font-black uppercase text-red-600 hover:bg-white flex items-center gap-3 transition-colors rounded-b-[16px]">
+                                       <LogOut size={18} strokeWidth={2.5} /> Log Out
+                                    </button>
+                                 </div>
+                              )}
+                           </>
+                        ) : (
+                           <a href="/pelanggan/login" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] bg-white">
+                              Login
+                           </a>
+                        )}
+                     </div>
+                  </div>
+               </header>
             </div>
-         )}
+
+            {/* Mobile Menu Dropdown */}
+            {isMobileMenuOpen && (
+               <div className="md:hidden fixed top-[80px] left-4 right-4 bg-[#F4F0EA] border-4 border-[#1C120C] rounded-[24px] shadow-[8px_8px_0_#1C120C] z-[90] animate-in slide-in-from-top duration-300">
+                  <nav className="flex flex-col p-6 gap-2 text-lg font-black uppercase text-[#1C120C]">
+                     <a href="/pelanggan#home" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Vibes</a>
+                     <a href="/pelanggan/shop" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Menu</a>
+                     <a href="/pelanggan#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Story</a>
+                     <a href="/pelanggan#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Holla</a>
+                  </nav>
+               </div>
+            )}
          </>
       );
    };
@@ -657,8 +657,8 @@ export default function TrackingPage() {
                </div>
                <h2 className="text-3xl font-black text-[#1C120C] mb-3 uppercase tracking-tighter">Tidak Ada Pengiriman</h2>
                <p className="text-[#1C120C]/70 font-black text-[14px] text-center max-w-md mb-8">Belum ada pesanan dengan status pengiriman yang sedang berlangsung. Ayo jajan dulu!</p>
-               <button 
-                  onClick={() => window.location.href = '/pelanggan/shop'} 
+               <button
+                  onClick={() => window.location.href = '/pelanggan/shop'}
                   className="bg-[#FF5C00] text-white px-8 py-4 rounded-[16px] font-black text-sm uppercase tracking-widest border-4 border-[#1C120C] shadow-[4px_4px_0_#1C120C] active:translate-y-1 active:shadow-none transition-all hover:bg-[#C9E265] hover:text-[#1C120C]"
                >
                   Pesan Sekarang
@@ -672,7 +672,8 @@ export default function TrackingPage() {
       <div className="min-h-screen bg-[#F4F0EA] font-sans text-[#1C120C] selection:bg-[#FF5C00] selection:text-white">
 
          {/* Leaflet Tooltip Custom CSS */}
-         <style dangerouslySetInnerHTML={{ __html: `
+         <style dangerouslySetInnerHTML={{
+            __html: `
             .leaflet-tooltip-light {
                background: #ffffff !important;
                border: 1px solid #e5e7eb !important;
@@ -713,8 +714,8 @@ export default function TrackingPage() {
          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12 py-8 space-y-8">
 
             {/* Back Button */}
-            <button 
-               onClick={() => window.location.href = '/pelanggan/shop'} 
+            <button
+               onClick={() => window.location.href = '/pelanggan/shop'}
                className="flex items-center gap-2 text-[#1C120C] font-black uppercase tracking-widest text-[12px] hover:text-[#FF5C00] transition-colors group mb-4"
             >
                <ArrowLeft size={16} strokeWidth={3} className="group-hover:-translate-x-1 transition-transform" />
@@ -751,7 +752,7 @@ export default function TrackingPage() {
             {/* ========== SECTION 2: LACAK KURIR ========== */}
             <div className="bg-white rounded-[32px] border-4 border-[#1C120C] overflow-hidden shadow-[12px_12px_0_#1C120C] animate-slide-up-delay">
                <div className="flex flex-col lg:flex-row">
-                  
+
                   {/* Left: Map */}
                   <div className="w-full lg:w-[58%] relative">
                      <div className="px-6 pt-5 pb-3 bg-[#FF5C00] border-b-4 border-[#1C120C]">
@@ -764,7 +765,7 @@ export default function TrackingPage() {
                   <div className="w-full lg:w-[42%] p-6 lg:p-8 flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-l-4 border-[#1C120C] bg-white">
                      <div>
                         <h3 className="text-[14px] font-black text-[#1C120C] uppercase tracking-wider mb-5">Kurir kamu</h3>
-                        
+
                         {/* Courier Profile */}
                         <div className="flex items-center gap-4 mb-8">
                            <div className="w-14 h-14 rounded-[16px] bg-[#C9E265] border-4 border-[#1C120C] shadow-[2px_2px_0_#1C120C] text-[#1C120C] flex items-center justify-center font-black text-[16px] shrink-0 transform -rotate-3">
@@ -801,7 +802,7 @@ export default function TrackingPage() {
                      </div>
 
                      {/* Route Detail Button */}
-                     <button 
+                     <button
                         onClick={() => setShowRouteDetail(!showRouteDetail)}
                         className="w-full border-4 border-[#1C120C] bg-white hover:bg-[#FF5C00] text-[#1C120C] hover:text-white py-4 rounded-[20px] font-black uppercase tracking-widest text-[12px] transition-all flex items-center justify-center gap-3 shadow-[4px_4px_0_#1C120C] active:translate-y-1 active:shadow-none"
                      >
@@ -816,7 +817,7 @@ export default function TrackingPage() {
             {showRouteDetail && (
                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] animate-slide-up-delay2">
                   <div className="flex flex-col lg:flex-row">
-                     
+
                      {/* Left: Detail Map */}
                      <div className="w-full lg:w-[55%] relative">
                         <div className="px-6 pt-5 pb-3">
@@ -829,32 +830,31 @@ export default function TrackingPage() {
                      <div className="w-full lg:w-[45%] p-6 lg:p-8 border-t lg:border-t-0 lg:border-l border-gray-200 flex flex-col justify-between">
                         <div>
                            <h3 className="text-[15px] font-bold text-gray-800 mb-6">Riwayat perjalanan</h3>
-                           
+
                            {/* Timeline Steps */}
                            <div className="space-y-0 relative">
                               {timeline.map((item, idx) => {
                                  const isActive = idx === courierStep;
                                  const isPassed = item.passed;
                                  const isLast = idx === timeline.length - 1;
-                                 
+
                                  return (
                                     <div key={idx} className="flex items-start gap-4 relative pb-6">
                                        {/* Dot + Line */}
                                        <div className="flex flex-col items-center shrink-0">
-                                          <div 
-                                             className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${
-                                                isActive 
+                                          <div
+                                             className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${isActive
                                                    ? 'bg-[#10b981] border-[#10b981] shadow-[0_0_10px_rgba(16,185,129,0.4)]'
                                                    : isPassed
                                                       ? 'bg-[#10b981] border-[#059669]'
                                                       : 'bg-gray-300 border-gray-300'
-                                             }`}
+                                                }`}
                                           />
                                           {!isLast && (
                                              <div className={`w-0.5 h-8 mt-1 ${isPassed ? 'bg-[#10b981]/30' : 'bg-gray-200'}`} />
                                           )}
                                        </div>
-                                       
+
                                        {/* Label */}
                                        <div className="-mt-0.5">
                                           <p className={`font-bold text-[14px] leading-tight ${isActive ? 'text-gray-900' : isPassed ? 'text-gray-700' : 'text-gray-400'}`}>
@@ -894,14 +894,13 @@ export default function TrackingPage() {
                   <h3 className="text-[13px] font-bold text-gray-500 mb-4">Pesanan Aktif Lainnya</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                      {myOrders.map(order => (
-                        <button 
+                        <button
                            key={order.id}
                            onClick={() => { setActiveOrder(order); setShowRouteDetail(false); }}
-                           className={`p-4 rounded-xl border-2 transition-all text-left ${
-                              activeOrder?.id === order.id 
-                                 ? 'border-[#8B5A2B] bg-[#FFFCE8]' 
+                           className={`p-4 rounded-xl border-2 transition-all text-left ${activeOrder?.id === order.id
+                                 ? 'border-[#8B5A2B] bg-[#FFFCE8]'
                                  : 'border-gray-200 hover:border-gray-300 bg-white'
-                           }`}
+                              }`}
                         >
                            <p className="text-[12px] font-black text-gray-500">TRX-{String(order.id).padStart(5, '0')}</p>
                            <p className="text-[14px] font-bold text-gray-900 mt-1">Rp {(order.total_harga || 0).toLocaleString('id-ID')}</p>

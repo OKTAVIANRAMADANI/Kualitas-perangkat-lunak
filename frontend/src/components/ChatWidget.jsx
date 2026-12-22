@@ -39,12 +39,12 @@ export default function ChatWidget({ onClose, isAdmin = false, initialRoom = nul
   const fetchContent = async () => {
     try {
       if (isAdmin && !activeRoom) {
-        const res = await axios.get('http://localhost:5000/api/chats/rooms');
+        const res = await axios.get('https://kualitas-perangkat-lunak-production.up.railway.app/api/chats/rooms');
         setRooms(res.data);
       } else {
         const currentRoomId = isAdmin ? activeRoom : roomName;
         if (!currentRoomId) return;
-        const res = await axios.get(`http://localhost:5000/api/chats?room=${currentRoomId}`);
+        const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/chats?room=${currentRoomId}`);
         setMessages(res.data);
       }
     } catch (e) { }
@@ -68,7 +68,7 @@ export default function ChatWidget({ onClose, isAdmin = false, initialRoom = nul
     const currentRoomId = isAdmin ? activeRoom : roomName;
     setLoading(true);
     try {
-      await axios.post('http://localhost:5000/api/chats', {
+      await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/chats', {
         room_id: currentRoomId,
         sender: isAdmin ? 'Admin Pabrik' : 'Pelanggan',
         message: input

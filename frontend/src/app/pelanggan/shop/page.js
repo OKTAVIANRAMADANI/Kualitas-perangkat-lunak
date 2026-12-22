@@ -6,9 +6,9 @@ import { ShoppingBag, User, Phone, MapPin, Mail, Search, Plus, Trash2, ShoppingC
 import ChatWidget from '../../../components/ChatWidget';
 import Swal from 'sweetalert2';
 
-const API_PRODUCTS_URL = 'http://localhost:5000/api/products';
-const API_ORDERS_URL = 'http://localhost:5000/api/orders';
-const BACKEND_URL = 'http://localhost:5000';
+const API_PRODUCTS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/products';
+const API_ORDERS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/orders';
+const BACKEND_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app';
 
 function useIntersectionObserver(options = {}) {
    const [isIntersecting, setIsIntersecting] = useState(false);
@@ -68,7 +68,7 @@ export default function ShoppingPage() {
    const [isNotifOpen, setIsNotifOpen] = useState(false);
    const [hasUnreadNotif, setHasUnreadNotif] = useState(false);
    const [myOrders, setMyOrders] = useState([]);
-   
+
    // Tracking orders for notifications
    const previousOrdersRef = useRef([]);
 
@@ -102,7 +102,7 @@ export default function ShoppingPage() {
 
    useEffect(() => {
       fetchProducts();
-      
+
       // Auto-refresh data setiap 5 detik agar stok/barang baru langsung muncul
       const interval = setInterval(() => {
          fetchProducts();
@@ -112,11 +112,11 @@ export default function ShoppingPage() {
       const loggedInUser = localStorage.getItem('kopiGombeng_chatName');
       if (loggedInUser) {
          setCustomerName(loggedInUser);
-         axios.get(`http://localhost:5000/api/addresses/${loggedInUser}`)
+         axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/addresses/${loggedInUser}`)
             .then(res => setSavedAddresses(res.data))
             .catch(err => console.error("Gagal load alamat", err));
       }
-      
+
       // Ambil nomor HP jika ada
       const loggedInPhone = localStorage.getItem('kopiGombeng_userPhone');
       if (loggedInPhone) {
@@ -132,16 +132,16 @@ export default function ShoppingPage() {
       if (customerName) {
          const fetchMyOrders = async () => {
             try {
-               const res = await axios.get(`http://localhost:5000/api/orders/track/${customerName}`);
+               const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/orders/track/${customerName}`);
                const newOrders = res.data;
-               
+
                if (previousOrdersRef.current.length > 0) {
                   let statusChanged = false;
                   newOrders.forEach(no => {
                      const oldOrder = previousOrdersRef.current.find(o => o.id === no.id);
                      if (oldOrder && oldOrder.status !== no.status) {
                         statusChanged = true;
-                        
+
                         let title, text, icon;
                         if (no.status === 'Diproses' || no.status === 'Dikirim') {
                            title = 'Pesanan Diproses! 📦';
@@ -170,10 +170,10 @@ export default function ShoppingPage() {
                      setHasUnreadNotif(true);
                   }
                }
-               
+
                previousOrdersRef.current = newOrders;
                setMyOrders(newOrders);
-            } catch (e) {}
+            } catch (e) { }
          };
          fetchMyOrders();
          intervalId = setInterval(fetchMyOrders, 5000);
@@ -187,12 +187,12 @@ export default function ShoppingPage() {
       if (customerName) {
          const checkMyChats = async () => {
             try {
-               const res = await axios.get(`http://localhost:5000/api/chats?room=${customerName}`);
+               const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/chats?room=${customerName}`);
                const msgs = res.data;
                if (msgs.length > 0 && msgs[msgs.length - 1].sender === 'Admin Kedai' && !isChatOpen) {
                   setHasUnreadChat(true);
                }
-            } catch (e) {}
+            } catch (e) { }
          };
          tr = setInterval(checkMyChats, 3000);
       }
@@ -202,9 +202,9 @@ export default function ShoppingPage() {
    const handleLogout = async () => {
       try {
          if (customerName) {
-            await axios.post('http://localhost:5000/api/users/logout', { username: customerName });
+            await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/users/logout', { username: customerName });
          }
-      } catch (err) {}
+      } catch (err) { }
       localStorage.removeItem('kopiGombeng_chatName');
       localStorage.removeItem('kopiGombeng_userPhone');
       window.location.href = '/';
@@ -234,8 +234,8 @@ export default function ShoppingPage() {
 
    const CART_TOTAL = cart.reduce((acc, curr) => acc + (curr.harga * curr.jumlah), 0);
 
-   const hasPremiumItem = cart.some(item => 
-      String(item.satuan).toLowerCase().includes('ember') || 
+   const hasPremiumItem = cart.some(item =>
+      String(item.satuan).toLowerCase().includes('ember') ||
       String(item.kategori).toLowerCase().includes('paket') ||
       String(item.nama).toLowerCase().includes('paket')
    );
@@ -262,8 +262,8 @@ export default function ShoppingPage() {
             return rest;
          });
          const isFarArea = ['Klatak', 'Bulusan', 'Ketapang', 'Luar Kalipuro'].includes(kecamatan);
-         const formattedAddress = isFarArea 
-            ? `${address} (Luar Area Kedai - ${kecamatan})` 
+         const formattedAddress = isFarArea
+            ? `${address} (Luar Area Kedai - ${kecamatan})`
             : `${address} (Dekat Kedai - Desa/Kel. ${kecamatan}, Kec. Kalipuro)`;
 
          // Upload bukti pembayaran file terlebih dahulu jika ada
@@ -284,7 +284,7 @@ export default function ShoppingPage() {
          }
 
          const orderPayload = {
-            nama_pelanggan: customerName, 
+            nama_pelanggan: customerName,
             no_wa: customerPhone,
             alamat: formattedAddress,
             pesanan: JSON.stringify(simplifiedCart),
@@ -323,23 +323,23 @@ export default function ShoppingPage() {
             <div className="bg-[#C9E265] border-4 border-[#1C120C] p-12 rounded-[40px] shadow-[12px_16px_0_#1C120C] max-w-lg w-full text-center space-y-8 relative overflow-hidden group">
                {/* Decorative stickers */}
                <div className="absolute -top-4 -right-4 w-24 h-24 bg-[#FF5C00] rounded-full border-4 border-[#1C120C] shadow-[4px_4px_0_#1C120C] flex items-center justify-center transform rotate-12 group-hover:rotate-[360deg] transition-transform duration-[2s]">
-                  <span className="text-white font-black text-xs uppercase tracking-widest text-center leading-none">ORDER<br/>DONE</span>
+                  <span className="text-white font-black text-xs uppercase tracking-widest text-center leading-none">ORDER<br />DONE</span>
                </div>
-               
+
                <div className="flex justify-center relative z-10">
                   <div className="w-24 h-24 bg-white border-4 border-[#1C120C] rounded-full flex items-center justify-center shadow-[4px_4px_0_#1C120C]">
                      <CheckCircle2 size={48} className="text-[#1C120C]" strokeWidth={3} />
                   </div>
                </div>
-               
+
                <div className="relative z-10">
                   <h2 className="text-[32px] md:text-[40px] font-black text-[#1C120C] uppercase tracking-tighter leading-none mb-4 drop-shadow-sm">
-                     Pembayaran<br/>Berhasil!
+                     Pembayaran<br />Berhasil!
                   </h2>
                   <p className="text-[#1C120C]/80 font-bold text-lg mb-2">Pesanan kopi Anda sedang disiapkan oleh tim. 🔥</p>
                   <p className="text-[#1C120C]/60 font-black text-xs uppercase tracking-widest">Pantau terus notifikasi lo!</p>
                </div>
-               
+
                <button onClick={() => setIsSuccess(false)} className="bg-[#1C120C] text-[#F4F0EA] w-full py-5 rounded-full font-black uppercase tracking-widest text-[14px] shadow-[6px_8px_0_#1C120C] hover:bg-[#FF5C00] hover:text-white transition-colors active:translate-y-2 active:shadow-none border-2 border-[#1C120C] relative z-10">
                   Kembali Belanja
                </button>
@@ -350,7 +350,7 @@ export default function ShoppingPage() {
 
    return (
       <div className="min-h-screen bg-[#F4F0EA] font-sans text-[#1C120C] overflow-x-hidden selection:bg-[#FF5C00] selection:text-white pb-10">
-         
+
          {/* Styles Injeksi untuk Animasi Gen-Z */}
          <style dangerouslySetInnerHTML={{
             __html: `
@@ -373,7 +373,7 @@ export default function ShoppingPage() {
                      {isMobileMenuOpen ? <X size={24} strokeWidth={3} /> : <Menu size={24} strokeWidth={3} />}
                   </button>
                   <h1 onClick={() => window.location.href = '/'} className="text-xl md:text-2xl font-black tracking-tighter hover:scale-105 transition-transform cursor-pointer flex items-center gap-2 uppercase">
-                     <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span> 
+                     <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span>
                      <span className="hidden sm:inline">COFFEE</span>
                   </h1>
                </div>
@@ -405,12 +405,12 @@ export default function ShoppingPage() {
                                     {myOrders.slice(0, 10).map(o => (
                                        <div key={o.id} className="bg-white p-3 rounded-xl border-2 border-[#1C120C] shadow-[3px_3px_0_#1C120C] relative">
                                           <p className="text-[10px] font-black uppercase text-gray-500 mb-2 flex justify-between">
-                                             TRX-2026-{String(o.id).padStart(3, '0')} 
+                                             TRX-2026-{String(o.id).padStart(3, '0')}
                                              <span className="text-[#1C120C] bg-[#C9E265] px-2 py-0.5 rounded-full border border-[#1C120C]">Rp {(o.total_harga || 0).toLocaleString('id-ID')}</span>
                                           </p>
                                           <p className="text-[13px] font-black leading-tight mb-1">
                                              <span className={o.status === 'Selesai' ? 'text-green-600' : (o.status === 'Diproses' || o.status === 'Dikirim') ? 'text-blue-600' : 'text-[#FF5C00]'}>
-                                                {(o.status==='Diproses'||o.status==='Dikirim') ? 'ON PROCESS ' + (o.status==='Dikirim'?'🛵':'☕') : o.status === 'Selesai' ? 'DONE & ENJOY ✔️' : 'WAITING ⏳'}
+                                                {(o.status === 'Diproses' || o.status === 'Dikirim') ? 'ON PROCESS ' + (o.status === 'Dikirim' ? '🛵' : '☕') : o.status === 'Selesai' ? 'DONE & ENJOY ✔️' : 'WAITING ⏳'}
                                              </span>
                                           </p>
                                           <p className="text-[11px] font-bold text-gray-600 truncate">Via: {o.metode_pengiriman}</p>
@@ -434,7 +434,7 @@ export default function ShoppingPage() {
                   )}
 
                   {/* Mobile Quick Cart */}
-                  <div 
+                  <div
                      onClick={() => cartRef.current?.scrollIntoView({ behavior: 'smooth' })}
                      className="md:hidden relative w-10 h-10 rounded-full border-2 border-[#1C120C] bg-[#1C120C] text-white flex items-center justify-center hover:bg-[#FF5C00] hover:border-[#FF5C00] transition-transform shadow-[2px_2px_0_#1C120C]"
                   >
@@ -491,7 +491,7 @@ export default function ShoppingPage() {
 
          {/* --- MAIN LAYOUT --- */}
          <div className="max-w-[1300px] mx-auto px-6 lg:px-12 py-6">
-            
+
             <FadeIn direction="up">
                <div className="mb-12">
                   <h2 className="text-[40px] md:text-[50px] font-black tracking-tighter uppercase text-[#1C120C] inline-block border-b-8 border-[#FF5C00] pb-2">Menu Kita.</h2>
@@ -503,7 +503,7 @@ export default function ShoppingPage() {
 
                {/* KIRI - PRODUCT BROWSER */}
                <div className="w-full lg:w-[68%]">
-                  
+
                   {/* Search Bar (Neo-brutalist) */}
                   <div className="bg-white rounded-[20px] border-4 border-[#1C120C] flex items-center px-5 py-4 shadow-[6px_6px_0_#1C120C] mb-10 transition-transform focus-within:-translate-y-1 focus-within:shadow-[8px_8px_0_#1C120C]">
                      <Search size={24} className="text-[#1C120C] mr-4" strokeWidth={3} />
@@ -585,7 +585,7 @@ export default function ShoppingPage() {
                         {cart.length === 0 ? (
                            <div className="flex-1 flex flex-col items-center justify-center text-[#1C120C]/40 gap-3 py-6">
                               <ShoppingCart size={48} strokeWidth={2} className="opacity-50" />
-                              <span className="text-[12px] font-black uppercase tracking-widest text-center">Keranjang masih kosong<br/>Gas order bre!</span>
+                              <span className="text-[12px] font-black uppercase tracking-widest text-center">Keranjang masih kosong<br />Gas order bre!</span>
                            </div>
                         ) : (
                            <div className="space-y-4">
@@ -632,12 +632,12 @@ export default function ShoppingPage() {
                         </div>
                         <div className="flex bg-white rounded-[16px] border-4 border-[#1C120C] focus-within:shadow-[4px_4px_0_#1C120C] focus-within:-translate-y-1 transition-all">
                            <div className="pl-4 py-3.5 text-[#1C120C] flex items-center"><Phone size={18} strokeWidth={2.5} /></div>
-                           <input 
-                              type="text" 
-                              value={customerPhone} 
-                              onChange={(e) => setCustomerPhone(e.target.value)} 
-                              placeholder="NO. WHATSAPP (WAJIB)" 
-                              className="w-full bg-transparent px-3 py-3.5 text-[13px] outline-none font-black placeholder:text-[#1C120C]/40 text-[#1C120C] uppercase" 
+                           <input
+                              type="text"
+                              value={customerPhone}
+                              onChange={(e) => setCustomerPhone(e.target.value)}
+                              placeholder="NO. WHATSAPP (WAJIB)"
+                              className="w-full bg-transparent px-3 py-3.5 text-[13px] outline-none font-black placeholder:text-[#1C120C]/40 text-[#1C120C] uppercase"
                            />
                         </div>
                      </div>
@@ -647,62 +647,62 @@ export default function ShoppingPage() {
                         <p className="text-[12px] font-black text-[#1C120C] uppercase tracking-widest mb-3 flex items-center gap-2">
                            <MapPin size={16} strokeWidth={3} /> Destinasi
                         </p>
-                         
-                         {/* FITUR DAFTAR ALAMAT TERSIMPAN */}
-                         <div className="mb-4">
-                            {savedAddresses.length > 0 ? (
-                               <>
-                                  <p className="text-[10px] font-black text-[#1C120C]/50 uppercase tracking-widest mb-2">📋 Pilih dari alamat tersimpan</p>
-                                  <select
-                                     onChange={(e) => {
-                                        if (!e.target.value) return;
-                                        const addr = savedAddresses.find(a => a.id === parseInt(e.target.value));
-                                        if (addr) {
-                                        setAddress(`${addr.street_details}${addr.other_details ? `, ${addr.other_details}` : ''}`);
-                                        const provCityDist = (addr.province_city_district || '').toLowerCase();
-                                        if (provCityDist.includes('gombengsari')) setKecamatan('Gombengsari');
-                                        else if (provCityDist.includes('kelir')) setKecamatan('Kelir');
-                                        else if (provCityDist.includes('kalipuro')) setKecamatan('Kalipuro');
-                                        else if (provCityDist.includes('pesucen')) setKecamatan('Pesucen');
-                                        else if (provCityDist.includes('klatak')) setKecamatan('Klatak');
-                                        else if (provCityDist.includes('bulusan')) setKecamatan('Bulusan');
-                                        else if (provCityDist.includes('ketapang')) setKecamatan('Ketapang');
-                                        else setKecamatan('Luar Kalipuro');
-                                        }
-                                     }}
-                                  className="w-full bg-[#C9E265] px-4 py-3.5 text-[13px] outline-none font-black text-[#1C120C] uppercase border-4 border-[#1C120C] rounded-[16px] focus:shadow-[4px_4px_0_#1C120C] focus:-translate-y-1 transition-all appearance-none cursor-pointer shadow-[4px_4px_0_#1C120C]"
-                                  style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231C120C%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 16px top 50%', backgroundSize: '12px auto' }}
-                               >
-                                  <option value="">-- PILIH ALAMAT TERSIMPAN --</option>
-                                  {savedAddresses.map(addr => (
-                                     <option key={addr.id} value={addr.id}>
-                                        {addr.name} - {addr.street_details} ({addr.province_city_district})
-                                     </option>
-                                  ))}
-                               </select>
-                               </>
-                            ) : (
-                               <div className="flex items-center justify-between bg-white border-4 border-dashed border-[#1C120C]/30 rounded-[16px] px-4 py-3 gap-3">
-                                  <div>
-                                     <p className="text-[10px] font-black text-[#1C120C]/50 uppercase tracking-widest">📋 Alamat Tersimpan</p>
-                                     <p className="text-[11px] font-bold text-[#1C120C]/40 mt-0.5">
-                                        {customerName ? 'Belum ada alamat. Tambah di halaman akun!' : 'Login untuk pilih alamat tersimpan'}
-                                     </p>
-                                  </div>
-                                  <a
-                                     href="/pelanggan/akun"
-                                     className="flex-shrink-0 text-[10px] font-black uppercase tracking-widest bg-[#C9E265] border-2 border-[#1C120C] px-3 py-2 rounded-full hover:bg-[#FF5C00] hover:text-white transition-colors shadow-[2px_2px_0_#1C120C]"
-                                  >
-                                     {customerName ? '+ Tambah' : 'Login'}
-                                  </a>
-                               </div>
-                            )}
-                         </div>
+
+                        {/* FITUR DAFTAR ALAMAT TERSIMPAN */}
+                        <div className="mb-4">
+                           {savedAddresses.length > 0 ? (
+                              <>
+                                 <p className="text-[10px] font-black text-[#1C120C]/50 uppercase tracking-widest mb-2">📋 Pilih dari alamat tersimpan</p>
+                                 <select
+                                    onChange={(e) => {
+                                       if (!e.target.value) return;
+                                       const addr = savedAddresses.find(a => a.id === parseInt(e.target.value));
+                                       if (addr) {
+                                          setAddress(`${addr.street_details}${addr.other_details ? `, ${addr.other_details}` : ''}`);
+                                          const provCityDist = (addr.province_city_district || '').toLowerCase();
+                                          if (provCityDist.includes('gombengsari')) setKecamatan('Gombengsari');
+                                          else if (provCityDist.includes('kelir')) setKecamatan('Kelir');
+                                          else if (provCityDist.includes('kalipuro')) setKecamatan('Kalipuro');
+                                          else if (provCityDist.includes('pesucen')) setKecamatan('Pesucen');
+                                          else if (provCityDist.includes('klatak')) setKecamatan('Klatak');
+                                          else if (provCityDist.includes('bulusan')) setKecamatan('Bulusan');
+                                          else if (provCityDist.includes('ketapang')) setKecamatan('Ketapang');
+                                          else setKecamatan('Luar Kalipuro');
+                                       }
+                                    }}
+                                    className="w-full bg-[#C9E265] px-4 py-3.5 text-[13px] outline-none font-black text-[#1C120C] uppercase border-4 border-[#1C120C] rounded-[16px] focus:shadow-[4px_4px_0_#1C120C] focus:-translate-y-1 transition-all appearance-none cursor-pointer shadow-[4px_4px_0_#1C120C]"
+                                    style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231C120C%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 16px top 50%', backgroundSize: '12px auto' }}
+                                 >
+                                    <option value="">-- PILIH ALAMAT TERSIMPAN --</option>
+                                    {savedAddresses.map(addr => (
+                                       <option key={addr.id} value={addr.id}>
+                                          {addr.name} - {addr.street_details} ({addr.province_city_district})
+                                       </option>
+                                    ))}
+                                 </select>
+                              </>
+                           ) : (
+                              <div className="flex items-center justify-between bg-white border-4 border-dashed border-[#1C120C]/30 rounded-[16px] px-4 py-3 gap-3">
+                                 <div>
+                                    <p className="text-[10px] font-black text-[#1C120C]/50 uppercase tracking-widest">📋 Alamat Tersimpan</p>
+                                    <p className="text-[11px] font-bold text-[#1C120C]/40 mt-0.5">
+                                       {customerName ? 'Belum ada alamat. Tambah di halaman akun!' : 'Login untuk pilih alamat tersimpan'}
+                                    </p>
+                                 </div>
+                                 <a
+                                    href="/pelanggan/akun"
+                                    className="flex-shrink-0 text-[10px] font-black uppercase tracking-widest bg-[#C9E265] border-2 border-[#1C120C] px-3 py-2 rounded-full hover:bg-[#FF5C00] hover:text-white transition-colors shadow-[2px_2px_0_#1C120C]"
+                                 >
+                                    {customerName ? '+ Tambah' : 'Login'}
+                                 </a>
+                              </div>
+                           )}
+                        </div>
 
                         <div className="mb-4">
-                           <select 
-                              value={kecamatan} 
-                              onChange={(e) => setKecamatan(e.target.value)} 
+                           <select
+                              value={kecamatan}
+                              onChange={(e) => setKecamatan(e.target.value)}
                               className="w-full bg-white px-4 py-3.5 text-[13px] outline-none font-black text-[#1C120C] uppercase border-4 border-[#1C120C] rounded-[16px] focus:shadow-[4px_4px_0_#1C120C] focus:-translate-y-1 transition-all appearance-none cursor-pointer"
                               style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231C120C%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 16px top 50%', backgroundSize: '12px auto' }}
                            >
@@ -733,7 +733,7 @@ export default function ShoppingPage() {
                            onClick={() => {
                               if (cart.length === 0) return alert("Keranjang Kosong!");
                               if (!customerName.trim() || !customerPhone.trim() || !address.trim()) return alert("Lengkapi data diri dan alamat dulu bos!");
-                              
+
                               const isFarArea = ['Klatak', 'Bulusan', 'Ketapang', 'Luar Kalipuro'].includes(kecamatan);
                               const isUnderMinimum = !hasPremiumItem ? CART_TOTAL < 60000 : CART_TOTAL < 25000;
                               if ((isFarArea && !hasPremiumItem) || isUnderMinimum) {
@@ -778,7 +778,7 @@ export default function ShoppingPage() {
          {/* Mobile Floating Cart Summary Button */}
          {cart.length > 0 && (
             <div className="lg:hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-48px)] z-[80] animate-in slide-in-from-bottom-5 duration-300">
-               <button 
+               <button
                   onClick={() => cartRef.current?.scrollIntoView({ behavior: 'smooth' })}
                   className="w-full bg-[#C9E265] text-[#1C120C] py-4 rounded-[24px] shadow-[6px_6px_0_#1C120C] flex items-center justify-between px-6 border-4 border-[#1C120C] active:translate-y-1 active:shadow-none transition-all"
                >
@@ -793,7 +793,7 @@ export default function ShoppingPage() {
                </button>
             </div>
          )}
-         
+
          {/* Live chat mobile */}
          <button
             onClick={() => { setIsChatOpen(!isChatOpen); setHasUnreadChat(false); }}
@@ -806,7 +806,7 @@ export default function ShoppingPage() {
          {isPaymentModalOpen && (
             <div className="fixed inset-0 bg-[#1C120C]/80 backdrop-blur-sm z-[150] flex items-center justify-center p-4 animate-in fade-in duration-200">
                <div className="bg-[#F4F0EA] rounded-[32px] border-4 border-[#1C120C] shadow-[16px_16px_0_#1C120C] w-full max-w-[550px] overflow-hidden flex flex-col transform transition-transform">
-                  
+
                   {/* Header */}
                   <div className="bg-[#C9E265] px-8 py-6 border-b-4 border-[#1C120C] flex justify-between items-center">
                      <div>
@@ -818,7 +818,7 @@ export default function ShoppingPage() {
 
                   {/* Body Component */}
                   <div className="p-8 space-y-8 bg-white">
-                     
+
                      {/* Total Block */}
                      <div className="bg-[#1C120C] rounded-[24px] px-6 py-5 flex justify-between items-center shadow-[6px_6px_0_#FF5C00] border-4 border-[#1C120C] transform -rotate-1 hover:rotate-0 transition-transform">
                         <span className="text-[13px] font-black text-white uppercase tracking-widest">Total Bill:</span>
@@ -830,8 +830,8 @@ export default function ShoppingPage() {
                         <p className="text-[13px] font-black text-[#1C120C] uppercase tracking-widest mb-3">Cara Bayar</p>
                         <div className="grid grid-cols-2 gap-4">
                            {['COD', 'QRIS'].map(m => (
-                              <button 
-                                 key={m} 
+                              <button
+                                 key={m}
                                  onClick={() => setPaymentMethod(m)}
                                  className={`py-3 rounded-[16px] border-4 flex items-center justify-center gap-2 font-black text-[14px] uppercase tracking-widest transition-all ${paymentMethod === m ? 'border-[#1C120C] bg-[#C9E265] text-[#1C120C] shadow-[4px_4px_0_#1C120C] transform -translate-y-1' : 'border-[#1C120C]/20 bg-[#F4F0EA] text-[#1C120C]/50 hover:border-[#1C120C] hover:text-[#1C120C]'}`}>
                                  {m}
@@ -849,33 +849,34 @@ export default function ShoppingPage() {
                               const isUnderMinimum = !hasPremiumItem ? CART_TOTAL < 60000 : CART_TOTAL < 25000;
                               const isDisabled = d === 'Kirim dari kedai' && ((isFarArea && !hasPremiumItem) || isUnderMinimum);
                               return (
-                              <button 
-                                 key={d} 
-                                 onClick={() => {
-                                    if (isDisabled) {
-                                       if (isUnderMinimum) {
-                                          if (!hasPremiumItem) {
-                                             setDeliveryError("Beli kopi bungkusan minimal Rp 60rb buat dapat kurir kedai!");
+                                 <button
+                                    key={d}
+                                    onClick={() => {
+                                       if (isDisabled) {
+                                          if (isUnderMinimum) {
+                                             if (!hasPremiumItem) {
+                                                setDeliveryError("Beli kopi bungkusan minimal Rp 60rb buat dapat kurir kedai!");
+                                             } else {
+                                                setDeliveryError("Min. belanja Rp 25k buat delivery!");
+                                             }
                                           } else {
-                                             setDeliveryError("Min. belanja Rp 25k buat delivery!");
+                                             setDeliveryError("Kejauhan bos, harus beli Paket/Timba!");
                                           }
-                                       } else {
-                                          setDeliveryError("Kejauhan bos, harus beli Paket/Timba!");
+                                          return;
                                        }
-                                       return;
-                                    }
-                                    setDeliveryError('');
-                                    setDeliveryMethod(d);
-                                 }}
-                                 className={`py-3 px-2 rounded-[16px] border-4 flex items-center justify-center gap-2 font-black text-[12px] text-center uppercase tracking-wider transition-all 
+                                       setDeliveryError('');
+                                       setDeliveryMethod(d);
+                                    }}
+                                    className={`py-3 px-2 rounded-[16px] border-4 flex items-center justify-center gap-2 font-black text-[12px] text-center uppercase tracking-wider transition-all 
                                     ${deliveryMethod === d ? 'border-[#1C120C] bg-[#FF5C00] text-white shadow-[4px_4px_0_#1C120C] transform -translate-y-1' : 'border-[#1C120C]/20 bg-[#F4F0EA] text-[#1C120C]/50'}
                                     ${isDisabled ? 'opacity-40 cursor-not-allowed grayscale' : 'hover:border-[#1C120C] hover:text-[#1C120C]'}
                                  `}>
-                                 {d === 'Kirim dari kedai' && <Navigation size={16} strokeWidth={3} />}
-                                 {d === 'Ambil di kedai' && <MapPin size={16} strokeWidth={3} />}
-                                 {d}
-                              </button>
-                           )})}
+                                    {d === 'Kirim dari kedai' && <Navigation size={16} strokeWidth={3} />}
+                                    {d === 'Ambil di kedai' && <MapPin size={16} strokeWidth={3} />}
+                                    {d}
+                                 </button>
+                              )
+                           })}
                         </div>
                         {deliveryError && (
                            <div className="bg-[#1C120C] text-white p-3 rounded-[12px] border-2 border-[#1C120C] shadow-[4px_4px_0_#FF5C00] animate-in slide-in-from-top-2">
@@ -890,8 +891,8 @@ export default function ShoppingPage() {
                            <p className="text-[13px] font-black text-[#1C120C] uppercase tracking-widest mb-3">Uang Pas / Kembalian?</p>
                            <div className="relative group">
                               <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[#1C120C] font-black text-lg">Rp</span>
-                              <input 
-                                 type="number" 
+                              <input
+                                 type="number"
                                  value={amountPaid}
                                  onChange={(e) => setAmountPaid(e.target.value)}
                                  className="w-full bg-[#F4F0EA] border-4 border-[#1C120C] rounded-[20px] pl-16 py-4 text-lg font-black text-[#1C120C] outline-none focus:shadow-[6px_6px_0_#1C120C] focus:-translate-y-1 transition-all"
@@ -908,12 +909,12 @@ export default function ShoppingPage() {
                            </div>
                         </div>
                      )}
-                     
+
                      {paymentMethod !== 'COD' && (
                         <div className="bg-[#C9E265] border-4 border-[#1C120C] rounded-[20px] p-6 text-center shadow-[6px_6px_0_#1C120C] transform rotate-1">
                            <p className="text-[14px] font-black text-[#1C120C] uppercase tracking-widest mb-2">Upload Bukti Transfer / Scan QRIS</p>
                            <p className="text-[12px] text-[#1C120C]/80 font-bold mb-4">Silakan upload bukti transfer agar pesanan bisa langsung diproses.</p>
-                           
+
                            <label className="flex flex-col items-center justify-center w-full h-32 border-4 border-dashed border-[#1C120C] rounded-xl cursor-pointer bg-white hover:bg-[#F4F0EA] transition-colors relative overflow-hidden group">
                               {buktiPembayaran ? (
                                  <img src={buktiPembayaran} alt="Bukti" className="absolute inset-0 w-full h-full object-contain p-2" />
@@ -923,13 +924,13 @@ export default function ShoppingPage() {
                                     <p className="text-[11px] font-black text-[#1C120C] uppercase tracking-widest">Klik untuk upload foto</p>
                                  </div>
                               )}
-                              <input 
-                                 type="file" 
-                                 className="hidden" 
+                              <input
+                                 type="file"
+                                 className="hidden"
                                  accept="image/*"
                                  onChange={(e) => {
                                     const file = e.target.files[0];
-                                    if(file) {
+                                    if (file) {
                                        setBuktiFile(file);
                                        const reader = new FileReader();
                                        reader.onloadend = () => {
@@ -951,7 +952,7 @@ export default function ShoppingPage() {
                      <button className="flex items-center justify-center gap-2 bg-white text-[#1C120C] hover:bg-[#C9E265] border-2 border-[#1C120C] px-6 py-3 rounded-full font-black text-[12px] uppercase tracking-widest shadow-[4px_4px_0_#1C120C] transition-all active:translate-y-1 active:shadow-none w-full sm:w-auto">
                         <MessageCircle size={16} strokeWidth={3} /> Chat Admin
                      </button>
-                     <button 
+                     <button
                         onClick={handleCheckout}
                         disabled={loading || (paymentMethod === 'COD' && Number(amountPaid) < CART_TOTAL) || (paymentMethod !== 'COD' && !buktiPembayaran)}
                         className="bg-[#1C120C] hover:bg-[#FF5C00] disabled:opacity-50 text-white font-black w-full sm:w-[200px] py-4 rounded-full shadow-[6px_6px_0_#1C120C] transition-all active:translate-y-2 active:shadow-none text-[15px] uppercase tracking-widest border-2 border-[#1C120C]">
@@ -961,7 +962,7 @@ export default function ShoppingPage() {
                </div>
             </div>
          )}
-         
+
          {isChatOpen && (
             <div className="fixed bottom-24 right-6 md:bottom-32 md:right-10 z-[100] w-[calc(100%-48px)] md:w-auto animate-in slide-in-from-bottom-5 duration-300">
                <ChatWidget onClose={() => setIsChatOpen(false)} />
@@ -1007,7 +1008,7 @@ export default function ShoppingPage() {
                      </div>
                   </div>
                </div>
-               
+
                <div className="mt-16 text-center font-bold text-[12px] uppercase tracking-widest text-[#F4F0EA]/50">
                   © 2026 Gombengsari Coffee. All rights reserved. Built with ☕
                </div>

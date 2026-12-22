@@ -12,7 +12,7 @@ import Swal from 'sweetalert2';
 const getApiBaseUrl = () => {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
   if (typeof window !== 'undefined') return `http://${window.location.hostname}:5000`;
-  return 'http://localhost:5000';
+  return 'https://kualitas-perangkat-lunak-production.up.railway.app';
 };
 
 const DEFAULT_COFFEE_IMAGES = [
@@ -755,11 +755,10 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-[11px] font-black uppercase whitespace-nowrap border-2 border-[#1C120C] transition-all ${
-                    activeCategory === cat
+                  className={`px-4 py-2 rounded-full text-[11px] font-black uppercase whitespace-nowrap border-2 border-[#1C120C] transition-all ${activeCategory === cat
                       ? 'bg-[#1C120C] text-[#C9E265] shadow-[2px_2px_0_#FF5C00]'
                       : 'bg-white text-[#1C120C]'
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
@@ -840,11 +839,10 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-[11px] font-black uppercase whitespace-nowrap border-2 border-[#1C120C] ${
-                    activeCategory === cat
+                  className={`px-4 py-2 rounded-full text-[11px] font-black uppercase whitespace-nowrap border-2 border-[#1C120C] ${activeCategory === cat
                       ? 'bg-[#FF5C00] text-white shadow-[2px_2px_0_#1C120C]'
                       : 'bg-white text-[#1C120C]'
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
@@ -918,9 +916,8 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                       <span className="text-[11px] font-black uppercase text-[#1C120C]/60">
                         TRX-2026-{String(ord.id).padStart(3, '0')}
                       </span>
-                      <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border-2 border-[#1C120C] ${
-                        ord.status === 'Selesai' ? 'bg-[#C9E265]' : ord.status === 'Proses' ? 'bg-[#FF5C00] text-white' : 'bg-[#F4F0EA]'
-                      }`}>
+                      <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border-2 border-[#1C120C] ${ord.status === 'Selesai' ? 'bg-[#C9E265]' : ord.status === 'Proses' ? 'bg-[#FF5C00] text-white' : 'bg-[#F4F0EA]'
+                        }`}>
                         {ord.status || 'Pending'}
                       </span>
                     </div>
@@ -1108,9 +1105,8 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all ${
-                  active ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
-                }`}
+                className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all ${active ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
+                  }`}
               >
                 <Icon size={18} strokeWidth={active ? 2.8 : 2} />
                 <span className="text-[10px] font-black uppercase tracking-tight">{label}</span>
@@ -1267,11 +1263,10 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                       key={m}
                       type="button"
                       onClick={() => setPaymentMethod(m)}
-                      className={`py-2.5 rounded-2xl border-[3px] font-black text-xs uppercase ${
-                        paymentMethod === m
+                      className={`py-2.5 rounded-2xl border-[3px] font-black text-xs uppercase ${paymentMethod === m
                           ? 'border-[#1C120C] bg-[#C9E265] shadow-[3px_3px_0_#1C120C]'
                           : 'border-[#1C120C]/20 bg-[#F4F0EA] text-[#1C120C]/60'
-                      }`}
+                        }`}
                     >
                       {m}
                     </button>
@@ -1303,11 +1298,10 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                           setDeliveryError('');
                           setDeliveryMethod(d);
                         }}
-                        className={`py-2.5 px-2 rounded-2xl border-[3px] font-black text-[11px] uppercase flex items-center justify-center gap-1.5 ${
-                          deliveryMethod === d
+                        className={`py-2.5 px-2 rounded-2xl border-[3px] font-black text-[11px] uppercase flex items-center justify-center gap-1.5 ${deliveryMethod === d
                             ? 'border-[#1C120C] bg-[#FF5C00] text-white shadow-[3px_3px_0_#1C120C]'
                             : 'border-[#1C120C]/20 bg-[#F4F0EA] text-[#1C120C]/60'
-                        } ${isDisabled ? 'opacity-45' : ''}`}
+                          } ${isDisabled ? 'opacity-45' : ''}`}
                       >
                         {d === 'Kirim dari kedai' ? <Navigation size={13} /> : <MapPin size={13} />}
                         <span>{d}</span>
@@ -1431,18 +1425,16 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                 <button
                   type="button"
                   onClick={() => { setAuthTab('login'); setAuthError(''); }}
-                  className={`py-2 rounded-full text-xs font-black uppercase transition-all ${
-                    authTab === 'login' ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
-                  }`}
+                  className={`py-2 rounded-full text-xs font-black uppercase transition-all ${authTab === 'login' ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
+                    }`}
                 >
                   Masuk
                 </button>
                 <button
                   type="button"
                   onClick={() => { setAuthTab('register'); setAuthError(''); }}
-                  className={`py-2 rounded-full text-xs font-black uppercase transition-all ${
-                    authTab === 'register' ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
-                  }`}
+                  className={`py-2 rounded-full text-xs font-black uppercase transition-all ${authTab === 'register' ? 'bg-[#1C120C] text-[#C9E265]' : 'text-[#1C120C]/65'
+                    }`}
                 >
                   Daftar Baru
                 </button>
@@ -1667,9 +1659,8 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                       key={lbl}
                       type="button"
                       onClick={() => setAddrForm(prev => ({ ...prev, label: lbl }))}
-                      className={`py-2 rounded-xl border-2 border-[#1C120C] font-black text-xs uppercase ${
-                        addrForm.label === lbl ? 'bg-[#1C120C] text-[#C9E265]' : 'bg-[#F4F0EA]'
-                      }`}
+                      className={`py-2 rounded-xl border-2 border-[#1C120C] font-black text-xs uppercase ${addrForm.label === lbl ? 'bg-[#1C120C] text-[#C9E265]' : 'bg-[#F4F0EA]'
+                        }`}
                     >
                       {lbl}
                     </button>

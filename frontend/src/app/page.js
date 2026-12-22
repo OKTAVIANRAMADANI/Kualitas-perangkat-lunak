@@ -5,16 +5,16 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from "jwt-decode";
-import { 
-  User, Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, ChevronRight, 
-  LogIn, Phone, MessageSquare, KeyRound, Smartphone, ShoppingBag, ShoppingCart, 
-  Search, Plus, Minus, Trash2, X, Menu, Star, Coffee, Sparkles, AlertCircle, LogOut, Navigation, Bell, MessageCircle 
+import {
+  User, Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, ChevronRight,
+  LogIn, Phone, MessageSquare, KeyRound, Smartphone, ShoppingBag, ShoppingCart,
+  Search, Plus, Minus, Trash2, X, Menu, Star, Coffee, Sparkles, AlertCircle, LogOut, Navigation, Bell, MessageCircle
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import MobileBrewSpaceView from '../components/MobileBrewSpaceView';
 
-const API_PRODUCTS_URL = 'http://localhost:5000/api/products';
-const API_ORDERS_URL = 'http://localhost:5000/api/orders';
+const API_PRODUCTS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app';
+const API_ORDERS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app';
 
 // High quality coffee fallback pictures
 const DEFAULT_COFFEE_IMAGES = [
@@ -84,7 +84,7 @@ export default function GenZLandingPage() {
   // User State
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  
+
   // Auth Modal State
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState('login'); // 'login', 'register', 'admin'
@@ -295,19 +295,19 @@ export default function GenZLandingPage() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await axios.post('http://localhost:5000/api/users/login', {
+      const res = await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/users/login', {
         email: loginEmail, password: loginPassword
       });
       localStorage.setItem('kopiGombeng_chatName', res.data.username);
       setCustomerName(res.data.username);
       setIsAuthModalOpen(false);
-      Swal.fire({ 
-        toast: true, 
-        position: 'top-end', 
-        icon: 'success', 
-        title: `Wassup, ${res.data.username}! 🔥 Membuka halaman pemesanan...`, 
-        showConfirmButton: false, 
-        timer: 2000 
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: `Wassup, ${res.data.username}! 🔥 Membuka halaman pemesanan...`,
+        showConfirmButton: false,
+        timer: 2000
       });
       setTimeout(() => {
         router.push('/pelanggan/shop');
@@ -341,7 +341,7 @@ export default function GenZLandingPage() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await axios.post('http://localhost:5000/api/users/register', {
+      const res = await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/users/register', {
         username, email, password, phone
       });
       localStorage.setItem('kopiGombeng_chatName', res.data.username);
@@ -349,11 +349,11 @@ export default function GenZLandingPage() {
       setCustomerName(res.data.username);
       setCustomerPhone(phone);
       setIsAuthModalOpen(false);
-      Swal.fire({ 
-        icon: 'success', 
-        title: 'AKUN CREATED! 🚀', 
-        text: `Selamat bergabung ${res.data.username}, sekarang membuka halaman pemesanan!`, 
-        confirmButtonColor: '#FF5C00' 
+      Swal.fire({
+        icon: 'success',
+        title: 'AKUN CREATED! 🚀',
+        text: `Selamat bergabung ${res.data.username}, sekarang membuka halaman pemesanan!`,
+        confirmButtonColor: '#FF5C00'
       });
       setTimeout(() => {
         router.push('/pelanggan/shop');
@@ -376,8 +376,8 @@ export default function GenZLandingPage() {
         phone: ''
       };
       try {
-        await axios.post('http://localhost:5000/api/users/register', googleUser);
-      } catch (e) {}
+        await axios.post('https://kualitas-perangkat-lunak-production.up.railway.app/api/users/register', googleUser);
+      } catch (e) { }
       localStorage.setItem('kopiGombeng_chatName', googleUser.username);
       setCustomerName(googleUser.username);
       setIsAuthModalOpen(false);
@@ -477,7 +477,7 @@ export default function GenZLandingPage() {
         {/* --- FLOATING NAVBAR (Gen-Z Style) --- */}
         <div className="fixed top-4 md:top-6 left-0 right-0 z-[100] flex justify-center px-4 transition-transform duration-500">
           <header className={`w-full max-w-[1100px] rounded-full border-[3px] border-[#1C120C] transition-all duration-500 ${isScrolled ? 'bg-[#F4F0EA]/90 backdrop-blur-xl neo-shadow py-2 md:py-3' : 'bg-[#F4F0EA] neo-shadow py-3 md:py-4'} flex items-center justify-between px-5 md:px-8`}>
-            
+
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -486,7 +486,7 @@ export default function GenZLandingPage() {
                 {isMobileMenuOpen ? <X size={24} strokeWidth={3} /> : <Menu size={24} strokeWidth={3} />}
               </button>
               <h1 onClick={() => window.location.href = '/'} className="text-xl md:text-2xl font-black tracking-tighter hover:scale-105 transition-transform cursor-pointer flex items-center gap-2 uppercase">
-                <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span> 
+                <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span>
                 <span className="hidden sm:inline">COFFEE</span>
               </h1>
             </div>
@@ -494,11 +494,11 @@ export default function GenZLandingPage() {
             <nav className="hidden md:flex items-center gap-8 text-[14px] font-black uppercase tracking-widest text-[#1C120C]">
               <a href="#home" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Vibes</a>
               <a href="#menu" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all flex items-center gap-1.5">
-                <Coffee size={16} strokeWidth={2.5}/> Menu
+                <Coffee size={16} strokeWidth={2.5} /> Menu
               </a>
               <a href="#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
               <a href="/pelanggan/tracking" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all flex items-center gap-1">
-                <Navigation size={16} strokeWidth={2.5}/> Lacak
+                <Navigation size={16} strokeWidth={2.5} /> Lacak
               </a>
               <a href="/mobile" className="text-[#FF5C00] hover:text-[#1C120C] hover:-translate-y-1 transition-all flex items-center gap-1">
                 📱 Mobile App
@@ -508,10 +508,10 @@ export default function GenZLandingPage() {
             <div className="flex items-center gap-3 md:gap-5">
 
               {/* Cart Drawer Trigger */}
-              <button 
+              <button
                 onClick={() => {
                   if (checkLoginBeforeOrder()) setIsCartOpen(true);
-                }} 
+                }}
                 className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-[#1C120C] text-white flex items-center justify-center hover:bg-[#FF5C00] hover:border-[#FF5C00] transition-transform shadow-[2px_2px_0_#1C120C] hover:-translate-y-1 relative"
               >
                 <ShoppingBag size={18} strokeWidth={2.5} />
@@ -526,8 +526,8 @@ export default function GenZLandingPage() {
               <div className="relative">
                 {customerName ? (
                   <>
-                    <button 
-                      onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)} 
+                    <button
+                      onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
                       className="w-10 h-10 rounded-full border-2 border-[#1C120C] bg-white flex items-center justify-center text-[#1C120C] hover:bg-[#FF5C00] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] hover:-translate-y-1 font-black"
                     >
                       {customerName.charAt(0).toUpperCase()}
@@ -555,11 +555,11 @@ export default function GenZLandingPage() {
                     )}
                   </>
                 ) : (
-                  <button 
+                  <button
                     onClick={() => { setViewMode('login'); setErrorMsg(''); setIsAuthModalOpen(true); }}
                     className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all neo-shadow bg-white flex items-center gap-2"
                   >
-                    <LogIn size={16} strokeWidth={3}/> Login
+                    <LogIn size={16} strokeWidth={3} /> Login
                   </button>
                 )}
               </div>
@@ -587,7 +587,7 @@ export default function GenZLandingPage() {
 
         {/* --- HERO SECTION (Bold Gen-Z Vibe) --- */}
         <section id="home" className="pt-32 pb-20 lg:pt-48 lg:pb-32 min-h-[95vh] flex items-center relative overflow-hidden">
-          
+
           <div className="absolute top-20 right-10 w-[200px] h-[200px] md:w-[400px] md:h-[400px] bg-[#FF5C00] rounded-full mix-blend-multiply filter blur-[80px] opacity-20 animate-pulse z-0"></div>
           <div className="absolute bottom-10 left-10 w-[250px] h-[250px] md:w-[400px] md:h-[400px] bg-[#C9E265] rounded-full mix-blend-multiply filter blur-[100px] opacity-30 z-0"></div>
 
@@ -600,7 +600,7 @@ export default function GenZLandingPage() {
                   🔥 100% LOKAL, 100% HYPE
                 </div>
                 <h2 className="text-[50px] sm:text-[60px] md:text-[80px] lg:text-[90px] font-black leading-[0.95] tracking-tighter mb-6 uppercase text-[#1C120C] drop-shadow-sm">
-                  BUKAN KOPI<br/>
+                  BUKAN KOPI<br />
                   <span className="text-transparent font-serif italic lowercase relative" style={{ WebkitTextStroke: '2.5px #1C120C' }}>
                     biasa.
                     <span className="absolute bottom-1 left-0 w-full h-[30%] bg-[#FF5C00]/30 -z-10 rounded-sm transform -rotate-1"></span>
@@ -663,7 +663,7 @@ export default function GenZLandingPage() {
         {/* --- MENU CATALOG (GEN-Z STYLED PRODUCTS) --- */}
         <section id="menu" className="py-24 lg:py-32 bg-[#F4F0EA] relative z-10">
           <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-            
+
             <FadeIn direction="up">
               <div className="mb-14">
                 <h2 className="text-[45px] md:text-[65px] font-black tracking-tighter uppercase text-[#1C120C] inline-block border-b-8 border-[#FF5C00] pb-2">
@@ -677,7 +677,7 @@ export default function GenZLandingPage() {
 
             {/* Search & Category Chips */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-12">
-              
+
               {/* Search Box */}
               <div className="bg-white rounded-[20px] border-4 border-[#1C120C] flex items-center px-5 py-3.5 shadow-[6px_6px_0_#1C120C] w-full md:w-96 transition-transform focus-within:-translate-y-1 focus-within:shadow-[8px_8px_0_#1C120C]">
                 <Search size={22} className="text-[#1C120C] mr-3" strokeWidth={3} />
@@ -710,7 +710,7 @@ export default function GenZLandingPage() {
               {filteredProducts.map((p, idx) => (
                 <FadeIn key={p._id || idx} delay={idx * 80} direction="up">
                   <div className="bg-white rounded-[32px] overflow-hidden shadow-[8px_8px_0_#1C120C] border-4 border-[#1C120C] flex flex-col group hover:-translate-y-2 hover:shadow-[12px_12px_0_#1C120C] transition-all duration-300 h-full">
-                    
+
                     {/* Product Image */}
                     <div className="h-60 bg-gray-100 relative overflow-hidden border-b-4 border-[#1C120C]">
                       <img
@@ -769,7 +769,7 @@ export default function GenZLandingPage() {
         {/* --- STOCK BANNER COUNTER --- */}
         <section className="py-20 bg-[#FF5C00] border-y-4 border-[#1C120C] relative overflow-hidden">
           <div className="max-w-[1200px] mx-auto px-6 text-center relative z-10 flex flex-col items-center">
-            
+
             <FadeIn direction="up">
               <h3 className="text-[40px] md:text-[60px] font-black text-white tracking-tighter uppercase drop-shadow-[4px_4px_0_#1C120C] mb-8">
                 Ready Stock Hari Ini.
@@ -802,7 +802,7 @@ export default function GenZLandingPage() {
         {/* --- BENTO BOX ABOUT SECTION --- */}
         <section id="about" className="py-24 bg-[#F4F0EA] relative">
           <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
-            
+
             <FadeIn direction="up">
               <div className="mb-16">
                 <h3 className="text-[40px] md:text-[60px] font-black mb-2 tracking-tighter uppercase text-[#1C120C] inline-block border-b-8 border-[#FF5C00] pb-2">Our Story.</h3>
@@ -818,7 +818,7 @@ export default function GenZLandingPage() {
                   alt="Kopi Vibes"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1C120C]/80 to-transparent"></div>
-                <h4 className="absolute bottom-8 left-8 text-white text-3xl md:text-4xl font-black uppercase">Roots in<br/>Banyuwangi</h4>
+                <h4 className="absolute bottom-8 left-8 text-white text-3xl md:text-4xl font-black uppercase">Roots in<br />Banyuwangi</h4>
               </div>
 
               <div className="bg-[#C9E265] rounded-[32px] border-4 border-[#1C120C] shadow-[8px_8px_0_#1C120C] p-8 flex flex-col justify-center">
@@ -836,7 +836,7 @@ export default function GenZLandingPage() {
         {isAuthModalOpen && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
             <div className="bg-[#F4F0EA] border-4 border-[#1C120C] rounded-[36px] shadow-[12px_16px_0_#1C120C] w-full max-w-[460px] p-6 md:p-8 relative animate-in zoom-in-95 duration-300 text-[#1C120C]">
-              
+
               <button
                 onClick={() => setIsAuthModalOpen(false)}
                 className="absolute top-5 right-5 w-10 h-10 bg-white border-2 border-[#1C120C] rounded-full flex items-center justify-center font-black hover:bg-[#FF5C00] hover:text-white transition-colors shadow-[2px_2px_0_#1C120C]"
@@ -862,7 +862,7 @@ export default function GenZLandingPage() {
 
               {errorMsg && (
                 <div className="bg-red-100 text-red-700 p-3 rounded-xl border-2 border-[#1C120C] text-xs font-black mb-4 flex items-center gap-2 shadow-[2px_2px_0_#1C120C]">
-                  <Lock size={16}/> {errorMsg}
+                  <Lock size={16} /> {errorMsg}
                 </div>
               )}
 
@@ -940,10 +940,10 @@ export default function GenZLandingPage() {
                       <p className="text-xs font-black">Metode Verifikasi OTP untuk <span className="text-[#FF5C00]">{phone}</span></p>
                       <div className="grid grid-cols-2 gap-3">
                         <button onClick={() => setOtpMethod('WA')} className={`p-4 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-2 ${otpMethod === 'WA' ? 'bg-[#00A884] text-white' : 'bg-white text-[#1C120C]'}`}>
-                          <MessageSquare size={24}/> WhatsApp
+                          <MessageSquare size={24} /> WhatsApp
                         </button>
                         <button onClick={() => setOtpMethod('SMS')} className={`p-4 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-2 ${otpMethod === 'SMS' ? 'bg-[#FF5C00] text-white' : 'bg-white text-[#1C120C]'}`}>
-                          <Smartphone size={24}/> SMS
+                          <Smartphone size={24} /> SMS
                         </button>
                       </div>
                       <button onClick={handleNextStep} className="w-full bg-[#1C120C] text-white font-black text-sm py-4 rounded-2xl border-2 border-[#1C120C]">
@@ -973,15 +973,15 @@ export default function GenZLandingPage() {
                     <form onSubmit={handleRegister} className="space-y-4">
                       <div>
                         <label className="text-xs font-black uppercase block mb-1">Nama</label>
-                        <input type="text" placeholder="Nama lo" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold"/>
+                        <input type="text" placeholder="Nama lo" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold" />
                       </div>
                       <div>
                         <label className="text-xs font-black uppercase block mb-1">Email</label>
-                        <input type="email" placeholder="contoh@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold"/>
+                        <input type="email" placeholder="contoh@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold" />
                       </div>
                       <div>
                         <label className="text-xs font-black uppercase block mb-1">Password</label>
-                        <input type="password" placeholder="Password akun" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold"/>
+                        <input type="password" placeholder="Password akun" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-white border-3 border-[#1C120C] rounded-2xl px-4 py-3 text-sm font-bold" />
                       </div>
                       <button type="submit" disabled={loading} className="w-full bg-[#FF5C00] text-white font-black text-sm py-4 rounded-2xl border-2 border-[#1C120C]">
                         {loading ? 'MEMPROSES...' : 'DAFTAR SEKARANG'}
@@ -1001,9 +1001,8 @@ export default function GenZLandingPage() {
                       <button
                         type="button"
                         onClick={() => { setStaffRole('admin'); setAdminPassword(''); setErrorMsg(''); }}
-                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${
-                          staffRole === 'admin' ? 'bg-[#1C120C] text-white' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
-                        }`}
+                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${staffRole === 'admin' ? 'bg-[#1C120C] text-white' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
+                          }`}
                       >
                         <span className="text-xl">🛡️</span>
                         <span className="text-[10px] font-black uppercase tracking-widest leading-none">Admin</span>
@@ -1011,9 +1010,8 @@ export default function GenZLandingPage() {
                       <button
                         type="button"
                         onClick={() => { setStaffRole('kasir'); setAdminPassword(''); setErrorMsg(''); }}
-                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${
-                          staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] border-[#1C120C]' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
-                        }`}
+                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] border-[#1C120C]' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
+                          }`}
                       >
                         <span className="text-xl">🧾</span>
                         <span className="text-[10px] font-black uppercase tracking-widest leading-none">Kasir</span>
@@ -1021,9 +1019,8 @@ export default function GenZLandingPage() {
                       <button
                         type="button"
                         onClick={() => { setStaffRole('kurir'); setAdminPassword(''); setErrorMsg(''); }}
-                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${
-                          staffRole === 'kurir' ? 'bg-[#FF5C00] text-white border-[#1C120C]' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
-                        }`}
+                        className={`py-3 px-2 rounded-2xl border-3 border-[#1C120C] flex flex-col items-center gap-1.5 transition-all text-center shadow-[3px_3px_0_#1C120C] active:translate-y-1 active:shadow-none ${staffRole === 'kurir' ? 'bg-[#FF5C00] text-white border-[#1C120C]' : 'bg-white text-[#1C120C] hover:bg-[#F4F0EA]'
+                          }`}
                       >
                         <span className="text-xl">🛵</span>
                         <span className="text-[10px] font-black uppercase tracking-widest leading-none">Kurir</span>
@@ -1041,11 +1038,10 @@ export default function GenZLandingPage() {
                       placeholder={`Password ${staffRole}...`}
                       value={adminPassword}
                       onChange={(e) => { setAdminPassword(e.target.value); setErrorMsg(''); }}
-                      className={`w-full bg-white border-3 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all focus:shadow-[4px_4px_0_#1C120C] ${
-                        staffRole === 'admin' ? 'border-[#1C120C] focus:border-[#1C120C]' :
-                        staffRole === 'kasir' ? 'border-[#C9E265] focus:border-[#1C120C]' :
-                        'border-[#FF5C00] focus:border-[#1C120C]'
-                      }`}
+                      className={`w-full bg-white border-3 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all focus:shadow-[4px_4px_0_#1C120C] ${staffRole === 'admin' ? 'border-[#1C120C] focus:border-[#1C120C]' :
+                          staffRole === 'kasir' ? 'border-[#C9E265] focus:border-[#1C120C]' :
+                            'border-[#FF5C00] focus:border-[#1C120C]'
+                        }`}
                     />
                     <p className="text-[10px] text-gray-400 mt-1.5 font-bold">
                       Hint: {staffRole}123
@@ -1055,11 +1051,10 @@ export default function GenZLandingPage() {
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    className={`w-full font-black text-sm py-4 rounded-2xl border-2 border-[#1C120C] transition-all shadow-[4px_4px_0_#1C120C] active:translate-y-1 active:shadow-none ${
-                      staffRole === 'admin' ? 'bg-[#1C120C] text-white hover:bg-[#FF5C00]' :
-                      staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] hover:bg-[#1C120C] hover:text-white' :
-                      'bg-[#FF5C00] text-white hover:bg-[#1C120C]'
-                    }`}
+                    className={`w-full font-black text-sm py-4 rounded-2xl border-2 border-[#1C120C] transition-all shadow-[4px_4px_0_#1C120C] active:translate-y-1 active:shadow-none ${staffRole === 'admin' ? 'bg-[#1C120C] text-white hover:bg-[#FF5C00]' :
+                        staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] hover:bg-[#1C120C] hover:text-white' :
+                          'bg-[#FF5C00] text-white hover:bg-[#1C120C]'
+                      }`}
                   >
                     MASUK SEBAGAI {staffRole.toUpperCase()}
                   </button>
@@ -1089,21 +1084,21 @@ export default function GenZLandingPage() {
         {isCartOpen && (
           <div className="fixed inset-0 z-[120] flex justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-300">
             <div className="bg-[#F4F0EA] border-l-4 border-[#1C120C] w-full max-w-[480px] h-full shadow-2xl flex flex-col relative animate-in slide-in-from-right duration-300 text-[#1C120C]">
-              
+
               <div className="p-6 bg-[#C9E265] border-b-4 border-[#1C120C] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <ShoppingBag size={24} strokeWidth={2.5}/>
+                  <ShoppingBag size={24} strokeWidth={2.5} />
                   <h3 className="font-black text-xl uppercase tracking-tight">Cart Lo ({cart.length})</h3>
                 </div>
                 <button onClick={() => setIsCartOpen(false)} className="w-9 h-9 rounded-full border-2 border-[#1C120C] bg-white flex items-center justify-center font-black">
-                  <X size={20} strokeWidth={3}/>
+                  <X size={20} strokeWidth={3} />
                 </button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
                 {cart.length === 0 ? (
                   <div className="text-center py-20 text-[#1C120C]/40">
-                    <ShoppingCart size={54} strokeWidth={2} className="mx-auto mb-3 opacity-40"/>
+                    <ShoppingCart size={54} strokeWidth={2} className="mx-auto mb-3 opacity-40" />
                     <p className="font-black text-sm uppercase">Keranjang lo masih kosong ngab</p>
                   </div>
                 ) : (
@@ -1177,7 +1172,7 @@ export default function GenZLandingPage() {
                 onClick={() => setSelectedProductDetail(null)}
                 className="absolute top-4 right-4 bg-white border-2 border-[#1C120C] p-2 rounded-full font-black hover:bg-[#FF5C00] hover:text-white transition-colors z-10 shadow-[2px_2px_0_#1C120C]"
               >
-                <X size={18} strokeWidth={3}/>
+                <X size={18} strokeWidth={3} />
               </button>
 
               <div className="h-64 relative bg-stone-100 border-b-4 border-[#1C120C]">
@@ -1212,7 +1207,7 @@ export default function GenZLandingPage() {
                     }}
                     className="bg-[#1C120C] text-white border-2 border-[#1C120C] px-6 py-3.5 rounded-full font-black text-xs uppercase tracking-wider hover:bg-[#FF5C00] transition-colors shadow-[4px_4px_0_#1C120C] flex items-center gap-2"
                   >
-                    <Plus size={18} strokeWidth={3}/> Pesan
+                    <Plus size={18} strokeWidth={3} /> Pesan
                   </button>
                 </div>
               </div>

@@ -7,7 +7,7 @@ import ChatWidget from '../../components/ChatWidget';
 import Swal from 'sweetalert2';
 import MobileBrewSpaceView from '../../components/MobileBrewSpaceView';
 
-const API_PRODUCTS_URL = 'http://localhost:5000/api/products';
+const API_PRODUCTS_URL = 'https://kualitas-perangkat-lunak-production.up.railway.app/api/products';
 
 // Custom Hook untuk deteksi Scroll Animation
 function useIntersectionObserver(options = {}) {
@@ -92,7 +92,7 @@ export default function LandingPagePelanggan() {
       if (customerName) {
          const fetchMyOrders = async () => {
             try {
-               const res = await axios.get(`http://localhost:5000/api/orders/track/${customerName}`);
+               const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/orders/track/${customerName}`);
                const newOrders = res.data;
 
                if (previousOrdersRef.current.length > 0) {
@@ -184,7 +184,7 @@ export default function LandingPagePelanggan() {
          try {
             const savedName = localStorage.getItem('kopiGombeng_chatName');
             if (!savedName) return;
-            const res = await axios.get(`http://localhost:5000/api/chats?room=${savedName}`);
+            const res = await axios.get(`https://kualitas-perangkat-lunak-production.up.railway.app/api/chats?room=${savedName}`);
             const currentCount = res.data.length;
             if (!isChatOpen && currentCount > lastChatCount && lastChatCount !== 0) setHasUnreadChat(true);
             if (isChatOpen) setHasUnreadChat(false);
@@ -257,7 +257,7 @@ export default function LandingPagePelanggan() {
                      {isMobileMenuOpen ? <X size={24} strokeWidth={3} /> : <Menu size={24} strokeWidth={3} />}
                   </button>
                   <h1 onClick={() => window.location.href = '/pelanggan'} className="text-xl md:text-2xl font-black tracking-tighter hover:scale-105 transition-transform cursor-pointer flex items-center gap-2 uppercase">
-                     <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span> 
+                     <span className="bg-[#FF5C00] text-white px-3 py-1 rounded-full text-sm md:text-lg border-2 border-[#1C120C]">GOMBENG</span>
                      <span className="hidden sm:inline">COFFEE</span>
                   </h1>
                </div>
@@ -290,7 +290,7 @@ export default function LandingPagePelanggan() {
                                     {myOrders.slice(0, 10).map(o => (
                                        <div key={o.id} className="bg-white p-3 rounded-xl border-2 border-[#1C120C] shadow-[3px_3px_0_#1C120C] relative">
                                           <p className="text-[10px] font-black uppercase text-gray-500 mb-2 flex justify-between">
-                                             TRX-2026-{String(o.id).padStart(3, '0')} 
+                                             TRX-2026-{String(o.id).padStart(3, '0')}
                                              <span className="text-[#1C120C] bg-[#C9E265] px-2 py-0.5 rounded-full border border-[#1C120C]">Rp {(o.total_harga || 0).toLocaleString('id-ID')}</span>
                                           </p>
                                           <p className="text-[13px] font-black leading-tight mb-1">
@@ -388,7 +388,7 @@ export default function LandingPagePelanggan() {
                         🔥 100% LOKAL, 100% HYPE
                      </div>
                      <h2 className="text-[50px] sm:text-[60px] md:text-[80px] lg:text-[90px] font-black leading-[0.95] tracking-tighter mb-6 uppercase text-[#1C120C] drop-shadow-sm">
-                        BUKAN KOPI<br/>
+                        BUKAN KOPI<br />
                         <span className="text-transparent font-serif italic lowercase relative" style={{ WebkitTextStroke: '2.5px #1C120C' }}>
                            biasa.
                            {/* Highlight behind text */}
@@ -467,7 +467,7 @@ export default function LandingPagePelanggan() {
                         alt="Kopi Vibes"
                      />
                      <div className="absolute inset-0 bg-gradient-to-t from-[#1C120C]/80 to-transparent"></div>
-                     <h4 className="absolute bottom-8 left-8 text-white text-3xl md:text-4xl font-black uppercase">Roots in<br/>Banyuwangi</h4>
+                     <h4 className="absolute bottom-8 left-8 text-white text-3xl md:text-4xl font-black uppercase">Roots in<br />Banyuwangi</h4>
                   </div>
 
                   {/* Text Card */}
@@ -537,7 +537,7 @@ export default function LandingPagePelanggan() {
 
                      {/* Left Bold Panel */}
                      <div className="w-full lg:w-[40%] bg-[#C9E265] text-[#1C120C] p-10 lg:p-14 flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-[#1C120C] relative overflow-hidden">
-                        
+
                         <div className="relative z-10">
                            <h4 className="text-[32px] font-black mb-10 uppercase">Hit Our Line</h4>
 
@@ -647,7 +647,7 @@ export default function LandingPagePelanggan() {
                      </div>
                   </div>
                </div>
-               
+
                <div className="mt-16 text-center font-bold text-[12px] uppercase tracking-widest text-[#F4F0EA]/50">
                   © 2026 Gombengsari Coffee. All rights reserved. Built with ☕
                </div>
