@@ -127,7 +127,7 @@ export default function GenZLandingPage() {
     try {
       const res = await axios.get(API_PRODUCTS_URL);
       if (res.data && res.data.length > 0) {
-        setProducts(res.data);
+        setProducts(Array.isArray(res.data) ? res.data : []);
       } else {
         setProducts(getFallbackProducts());
       }
