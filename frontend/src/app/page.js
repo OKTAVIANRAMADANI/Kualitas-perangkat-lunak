@@ -225,8 +225,8 @@ export default function GenZLandingPage() {
     });
   };
 
-  const CART_TOTAL = cart.reduce((acc, curr) => acc + (curr.harga * curr.jumlah), 0);
-  const totalStockAmount = products.reduce((acc, curr) => acc + (Number(curr.jumlah_stok) || 0), 0);
+  const CART_TOTAL = (Array.isArray(cart) ? cart : []).reduce((acc, curr) => acc + (curr.harga * curr.jumlah), 0);
+  const totalStockAmount = (Array.isArray(products) ? products : []).reduce((acc, curr) => acc + (Number(curr.jumlah_stok) || 0), 0);
 
   const handleCheckout = async (e) => {
     e.preventDefault();
@@ -1039,8 +1039,8 @@ export default function GenZLandingPage() {
                       value={adminPassword}
                       onChange={(e) => { setAdminPassword(e.target.value); setErrorMsg(''); }}
                       className={`w-full bg-white border-3 rounded-2xl px-4 py-3.5 text-sm font-bold outline-none transition-all focus:shadow-[4px_4px_0_#1C120C] ${staffRole === 'admin' ? 'border-[#1C120C] focus:border-[#1C120C]' :
-                          staffRole === 'kasir' ? 'border-[#C9E265] focus:border-[#1C120C]' :
-                            'border-[#FF5C00] focus:border-[#1C120C]'
+                        staffRole === 'kasir' ? 'border-[#C9E265] focus:border-[#1C120C]' :
+                          'border-[#FF5C00] focus:border-[#1C120C]'
                         }`}
                     />
                     <p className="text-[10px] text-gray-400 mt-1.5 font-bold">
@@ -1052,8 +1052,8 @@ export default function GenZLandingPage() {
                   <button
                     type="submit"
                     className={`w-full font-black text-sm py-4 rounded-2xl border-2 border-[#1C120C] transition-all shadow-[4px_4px_0_#1C120C] active:translate-y-1 active:shadow-none ${staffRole === 'admin' ? 'bg-[#1C120C] text-white hover:bg-[#FF5C00]' :
-                        staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] hover:bg-[#1C120C] hover:text-white' :
-                          'bg-[#FF5C00] text-white hover:bg-[#1C120C]'
+                      staffRole === 'kasir' ? 'bg-[#C9E265] text-[#1C120C] hover:bg-[#1C120C] hover:text-white' :
+                        'bg-[#FF5C00] text-white hover:bg-[#1C120C]'
                       }`}
                   >
                     MASUK SEBAGAI {staffRole.toUpperCase()}
