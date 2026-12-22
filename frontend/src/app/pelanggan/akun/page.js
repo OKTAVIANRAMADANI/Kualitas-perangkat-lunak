@@ -106,7 +106,7 @@ export default function PengaturanAkun() {
 
     const fetchUser = async () => {
       if (!loggedInUser) {
-        window.location.href = '/pelanggan/login';
+        window.location.href = '/?login=true';
         return;
       }
       try {

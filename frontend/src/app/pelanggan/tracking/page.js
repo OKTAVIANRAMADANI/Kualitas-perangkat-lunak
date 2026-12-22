@@ -602,7 +602,7 @@ export default function TrackingPage() {
                               )}
                            </>
                         ) : (
-                           <a href="/pelanggan/login" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] bg-white">
+                           <a href="/?login=true" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all shadow-[2px_2px_0_#1C120C] bg-white">
                               Login
                            </a>
                         )}

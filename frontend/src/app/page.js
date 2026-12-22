@@ -158,6 +158,13 @@ export default function GenZLandingPage() {
       if (active && loggedUser) setCustomerName(loggedUser);
       const loggedPhone = localStorage.getItem('kopiGombeng_userPhone');
       if (active && loggedPhone) setCustomerPhone(loggedPhone);
+      const params = new URLSearchParams(window.location.search);
+      if (active && params.get('login') === 'true' && !loggedUser) {
+        setViewMode('login');
+        setErrorMsg('');
+        setIsAuthModalOpen(true);
+        window.history.replaceState({}, '', '/');
+      }
     };
     init();
 

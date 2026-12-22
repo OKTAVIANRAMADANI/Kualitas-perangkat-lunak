@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
@@ -468,7 +468,7 @@ export default function ShoppingPage() {
                            )}
                         </>
                      ) : (
-                        <a href="/pelanggan/login" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all neo-shadow bg-white">
+                        <a href="/?login=true" className="px-6 py-2.5 rounded-full border-2 border-[#1C120C] font-black text-[13px] uppercase tracking-widest hover:bg-[#1C120C] hover:text-white transition-all neo-shadow bg-white">
                            Login
                         </a>
                      )}
