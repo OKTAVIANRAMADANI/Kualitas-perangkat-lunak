@@ -55,11 +55,14 @@ const FadeIn = ({ children, delay = 0, direction = 'up' }) => {
 
 export default function LandingPagePelanggan() {
    const [isMobileViewport, setIsMobileViewport] = useState(false);
-   const [forceDesktopView, setForceDesktopView] = useState(false);
+   const [viewportChecked, setViewportChecked] = useState(false);
 
    useEffect(() => {
       const mq = window.matchMedia('(max-width: 767px)');
-      const syncViewport = () => setIsMobileViewport(mq.matches);
+      const syncViewport = () => {
+         setIsMobileViewport(mq.matches);
+         setViewportChecked(true);
+      };
       Promise.resolve().then(syncViewport);
       mq.addEventListener('change', syncViewport);
       window.addEventListener('resize', syncViewport);
@@ -199,8 +202,12 @@ export default function LandingPagePelanggan() {
 
    const totalStockAmount = products.reduce((acc, curr) => acc + curr.jumlah_stok, 0);
 
-   if (isMobileViewport && !forceDesktopView) {
-      return <MobileBrewSpaceView onSwitchToDesktop={() => setForceDesktopView(true)} />;
+   if (!viewportChecked) {
+      return <div className="min-h-screen bg-[#F4F0EA]" />;
+   }
+
+   if (isMobileViewport) {
+      return <MobileBrewSpaceView />;
    }
 
    return (
@@ -267,7 +274,6 @@ export default function LandingPagePelanggan() {
                   <a href="#shop" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Menu</a>
                   <a href="#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
                   <a href="#contact" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Holla</a>
-                  <a href="/mobile" className="text-[#FF5C00] hover:text-[#1C120C] hover:-translate-y-1 transition-all flex items-center gap-1">📱 Mobile App</a>
                </nav>
 
                <div className="flex items-center gap-3 md:gap-5">
@@ -365,10 +371,6 @@ export default function LandingPagePelanggan() {
                   <a href="#shop" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Menu</a>
                   <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Story</a>
                   <a href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Holla</a>
-                  <a href="/mobile" onClick={() => setIsMobileMenuOpen(false)} className="bg-[#24140E] text-white hover:bg-[#FF5C00] transition-colors p-4 rounded-xl border-2 border-[#1C120C] flex items-center justify-between">
-                     <span>📱 Buka Versi Mobile</span>
-                     <span>➔</span>
-                  </a>
                </nav>
             </div>
          )}

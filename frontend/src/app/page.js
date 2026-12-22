@@ -67,11 +67,14 @@ const FadeIn = ({ children, delay = 0, direction = 'up' }) => {
 export default function GenZLandingPage() {
   const router = useRouter();
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [forceDesktopView, setForceDesktopView] = useState(false);
+  const [viewportChecked, setViewportChecked] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
-    const syncViewport = () => setIsMobileViewport(mq.matches);
+    const syncViewport = () => {
+      setIsMobileViewport(mq.matches);
+      setViewportChecked(true);
+    };
     Promise.resolve().then(syncViewport);
     mq.addEventListener('change', syncViewport);
     window.addEventListener('resize', syncViewport);
@@ -427,6 +430,14 @@ export default function GenZLandingPage() {
     return matchesSearch && matchesCategory;
   });
 
+  if (!viewportChecked) {
+    return <div className="min-h-screen bg-[#F4F0EA]" />;
+  }
+
+  if (isMobileViewport) {
+    return <MobileBrewSpaceView />;
+  }
+
   return (
     <GoogleOAuthProvider clientId="GANTI_DENGAN_CLIENT_ID_GOOGLE_ANDA">
       <div className="min-h-screen bg-[#F4F0EA] font-sans text-[#1C120C] overflow-x-hidden selection:bg-[#FF5C00] selection:text-white pb-10">
@@ -499,9 +510,6 @@ export default function GenZLandingPage() {
               <a href="#about" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all">Story</a>
               <a href="/pelanggan/tracking" className="hover:text-[#FF5C00] hover:-translate-y-1 transition-all flex items-center gap-1">
                 <Navigation size={16} strokeWidth={2.5} /> Lacak
-              </a>
-              <a href="/mobile" className="text-[#FF5C00] hover:text-[#1C120C] hover:-translate-y-1 transition-all flex items-center gap-1">
-                📱 Mobile App
               </a>
             </nav>
 
@@ -576,10 +584,6 @@ export default function GenZLandingPage() {
               <a href="#menu" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Menu Produk</a>
               <a href="#about" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Story</a>
               <a href="/pelanggan/tracking" onClick={() => setIsMobileMenuOpen(false)} className="hover:bg-[#FF5C00] hover:text-white transition-colors p-4 rounded-xl border-2 border-transparent hover:border-[#1C120C]">Status Pesanan</a>
-              <a href="/mobile" onClick={() => setIsMobileMenuOpen(false)} className="bg-[#1C120C] text-white hover:bg-[#FF5C00] transition-colors p-4 rounded-xl border-2 border-[#1C120C] flex items-center justify-between">
-                <span>📱 Buka Versi Mobile App</span>
-                <span>➔</span>
-              </a>
             </nav>
           </div>
         )}
