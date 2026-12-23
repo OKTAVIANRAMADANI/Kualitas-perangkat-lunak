@@ -5,7 +5,7 @@ import axios from 'axios';
 import {
   Coffee, Search, Bell, ShoppingBag, Receipt, User, Plus, Minus,
   Trash2, X, MapPin, Navigation, Upload, CheckCircle2, LogOut,
-  LogIn, Monitor, ArrowRight, MessageCircle, Sparkles
+  LogIn, Monitor, ArrowRight, MessageCircle, Sparkles, RotateCcw
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -227,6 +227,56 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
 
   const addToCart = (product) => {
     requireAuthThen(() => pushItemToCart(product), product);
+  };
+
+  const handleBuyAgain = (ord) => {
+    requireAuthThen(() => {
+      let items = [];
+      try {
+        items = typeof ord.pesanan === 'string' ? JSON.parse(ord.pesanan) : (Array.isArray(ord.pesanan) ? ord.pesanan : []);
+      } catch (e) {
+        items = [];
+      }
+      if (!Array.isArray(items) || items.length === 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Item Tidak Ditemukan',
+          text: 'Detail item pesanan ini tidak tersedia.',
+          confirmButtonColor: '#1C120C'
+        });
+        return;
+      }
+      const restored = items.map((item, idx) => {
+        const matched = products.find(p =>
+          (item._id && p._id === item._id) ||
+          (item.id && (p._id === item.id || p.id === item.id)) ||
+          (item.nama && p.nama && p.nama.toLowerCase() === item.nama.toLowerCase())
+        );
+        if (matched) {
+          return { ...matched, jumlah: item.jumlah || 1 };
+        }
+        return {
+          _id: item._id || item.id || `reorder-${idx}`,
+          nama: item.nama || 'Produk Kopi',
+          harga: Number(item.harga || 0),
+          jumlah: item.jumlah || 1,
+          jumlah_stok: item.jumlah_stok || 99,
+          img: item.img || DEFAULT_COFFEE_IMAGES[0]
+        };
+      });
+      setCart(restored);
+      setIsCartOpen(true);
+      Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 1800,
+        timerProgressBar: true
+      }).fire({
+        icon: 'success',
+        title: `${restored.length} item siap dipesan lagi!`
+      });
+    });
   };
 
   const updateCartQty = (id, delta) => {
@@ -926,6 +976,13 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
                       <span>{ord.metode_pembayaran} • {ord.metode_pengiriman}</span>
                       <span>Rp {Number(ord.total_harga || 0).toLocaleString('id-ID')}</span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleBuyAgain(ord)}
+                      className="w-full mt-2 py-2.5 bg-[#FF5C00] text-white rounded-xl font-black text-xs uppercase tracking-wider border-2 border-[#1C120C] shadow-[3px_3px_0_#1C120C] active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5"
+                    >
+                      <RotateCcw size={14} strokeWidth={3} /> Beli Lagi
+                    </button>
                   </div>
                 ))}
               </div>

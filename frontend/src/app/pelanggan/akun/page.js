@@ -21,7 +21,8 @@ import {
   Bell,
   Phone,
   Mail,
-  Navigation
+  Navigation,
+  RotateCcw
 } from 'lucide-react';
 import AddressModal from '@/components/AddressModal';
 
@@ -66,6 +67,13 @@ export default function PengaturanAkun() {
     } catch (e) {
       return [{ nama: 'Kopi', jumlah: 1, harga: totalHarga }];
     }
+  };
+
+  const handleBuyAgain = (order) => {
+    const items = parsePesananJSON(order.pesanan, order.total_harga);
+    if (!items || items.length === 0) return;
+    localStorage.setItem('kopiGombeng_reorderCart', JSON.stringify(items));
+    window.location.href = '/pelanggan/shop?reorder=true';
   };
 
   useEffect(() => {
@@ -689,6 +697,13 @@ export default function PengaturanAkun() {
                               <span className="text-[12px] uppercase tracking-widest text-[#1C120C] font-black">Total Pembayaran</span>
                               <span className="font-black text-2xl text-[#FF5C00] bg-white border-4 border-[#1C120C] px-4 py-2 rounded-[12px] shadow-[4px_4px_0_#1C120C] transform rotate-2">Rp {(o.total_harga || 0).toLocaleString('id-ID')}</span>
                             </div>
+                            <button
+                              type="button"
+                              onClick={() => handleBuyAgain(o)}
+                              className="w-full mt-5 py-3.5 bg-[#FF5C00] text-white border-4 border-[#1C120C] rounded-[14px] font-black uppercase tracking-widest text-[13px] shadow-[4px_4px_0_#1C120C] hover:bg-[#1C120C] active:translate-y-1 active:translate-x-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                              <RotateCcw size={18} strokeWidth={3} /> Beli Lagi
+                            </button>
                           </div>
                         </div>
                       </div>

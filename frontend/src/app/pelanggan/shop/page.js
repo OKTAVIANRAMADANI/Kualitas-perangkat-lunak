@@ -126,6 +126,52 @@ export default function ShoppingPage() {
       return () => clearInterval(interval);
    }, []);
 
+   // Auto-load reorder items from "Beli Lagi" button in order history
+   useEffect(() => {
+      if (products.length === 0) return;
+      const reorderRaw = localStorage.getItem('kopiGombeng_reorderCart');
+      if (!reorderRaw) return;
+      try {
+         const items = JSON.parse(reorderRaw);
+         if (Array.isArray(items) && items.length > 0) {
+            const restoredCart = items.map((item, idx) => {
+               const matched = products.find(p =>
+                  (item._id && p._id === item._id) ||
+                  (item.id && (p._id === item.id || p.id === item.id)) ||
+                  (item.nama && p.nama && p.nama.toLowerCase() === item.nama.toLowerCase())
+               );
+               if (matched) {
+                  return { ...matched, jumlah: item.jumlah || 1 };
+               }
+               return {
+                  _id: item._id || item.id || `reorder-${idx}`,
+                  nama: item.nama || 'Produk Kopi',
+                  harga: Number(item.harga || 0),
+                  jumlah: item.jumlah || 1,
+                  jumlah_stok: item.jumlah_stok || 99,
+                  img: item.img || 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?w=600&auto=format&fit=crop'
+               };
+            });
+            setCart(restoredCart);
+            Swal.fire({
+               toast: true,
+               position: 'top-end',
+               icon: 'success',
+               title: `${restoredCart.length} item berhasil ditambahkan ke keranjang!`,
+               showConfirmButton: false,
+               timer: 2500
+            });
+            setTimeout(() => {
+               cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 400);
+         }
+      } catch (e) {
+         console.error('Gagal memuat ulang pesanan:', e);
+      } finally {
+         localStorage.removeItem('kopiGombeng_reorderCart');
+      }
+   }, [products]);
+
    // Real-time Order Tracking Polling
    useEffect(() => {
       let intervalId;
