@@ -230,7 +230,7 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
   };
 
   const handleBuyAgain = (ord) => {
-    requireAuthThen(() => {
+    requireAuthThen(async () => {
       let items = [];
       try {
         items = typeof ord.pesanan === 'string' ? JSON.parse(ord.pesanan) : (Array.isArray(ord.pesanan) ? ord.pesanan : []);
@@ -246,14 +246,34 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
         });
         return;
       }
+
+      // Ambil daftar produk terbaru dari server agar harga selalu paling update
+      let latestProducts = products;
+      try {
+        const res = await axios.get(`${getApiBaseUrl()}/api/products`);
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          latestProducts = res.data;
+          setProducts(res.data);
+        }
+      } catch {
+        // Fallback ke state products yang ada jika server gagal dijangkau
+      }
+
+      const priceChanges = [];
       const restored = items.map((item, idx) => {
-        const matched = products.find(p =>
-          (item._id && p._id === item._id) ||
-          (item.id && (p._id === item.id || p.id === item.id)) ||
-          (item.nama && p.nama && p.nama.toLowerCase() === item.nama.toLowerCase())
+        const itemName = (item.nama || '').trim().toLowerCase();
+        const matched = latestProducts.find(p =>
+          (item._id && String(p._id) === String(item._id)) ||
+          (item.id && (String(p._id) === String(item.id) || String(p.id) === String(item.id))) ||
+          (itemName && p.nama && p.nama.trim().toLowerCase() === itemName)
         );
         if (matched) {
-          return { ...matched, jumlah: item.jumlah || 1 };
+          const oldPrice = Number(item.harga || 0);
+          const latestPrice = Number(matched.harga || 0);
+          if (oldPrice > 0 && latestPrice !== oldPrice) {
+            priceChanges.push(`${matched.nama}: Rp ${oldPrice.toLocaleString('id-ID')} → Rp ${latestPrice.toLocaleString('id-ID')}`);
+          }
+          return { ...matched, harga: latestPrice, jumlah: item.jumlah || 1 };
         }
         return {
           _id: item._id || item.id || `reorder-${idx}`,
@@ -266,16 +286,26 @@ export default function MobileBrewSpaceView({ onSwitchToDesktop }) {
       });
       setCart(restored);
       setIsCartOpen(true);
-      Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 1800,
-        timerProgressBar: true
-      }).fire({
-        icon: 'success',
-        title: `${restored.length} item siap dipesan lagi!`
-      });
+      if (priceChanges.length > 0) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Harga Diperbarui',
+          html: `<p style="font-size:13px;margin-bottom:8px;">Beberapa produk telah mengikuti harga terbaru:</p><ul style="text-align:left;font-size:12px;font-weight:700;padding-left:16px;">${priceChanges.map(c => `<li style="margin-bottom:4px;">${c}</li>`).join('')}</ul>`,
+          confirmButtonColor: '#FF5C00',
+          confirmButtonText: 'Mengerti'
+        });
+      } else {
+        Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 1800,
+          timerProgressBar: true
+        }).fire({
+          icon: 'success',
+          title: `${restored.length} item siap dipesan lagi!`
+        });
+      }
     });
   };
 
